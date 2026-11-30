@@ -41,7 +41,9 @@ public class PagoServicio : IPagoServicio
             decimal saldo = reservacion.CostoTotal + consumos - pagado;
             decimal montoCrc = ConversorMoneda.ConvertirAColones(dto.Monto, dto.Moneda);
 
-            if (dto.Moneda == Moneda.USD && montoCrc > saldo && montoCrc - saldo <= ConversorMoneda.TipoCambioUsdDefecto * 0.01m)
+            if (dto.Moneda == Moneda.USD &&
+                (dto.Monto == ConversorMoneda.ColonesADolares(saldo) ||
+                 (montoCrc > saldo && montoCrc - saldo <= ConversorMoneda.TipoCambioUsdDefecto * 0.01m)))
                 montoCrc = saldo;
 
             if (montoCrc > saldo)

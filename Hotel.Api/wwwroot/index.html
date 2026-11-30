@@ -342,29 +342,6 @@
     }
 
     /* Rustic Boutique Hero (sin imágenes IA/paisajes — arquitectura tipográfica y textura cálida) */
-    .hero-rustico {
-      background:
-        radial-gradient(circle at 82% 20%, rgba(185, 141, 59, 0.24), transparent 44%),
-        radial-gradient(circle at 12% 88%, rgba(47, 82, 56, 0.35), transparent 48%),
-        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.018) 0, rgba(255, 255, 255, 0.018) 2px, transparent 2px, transparent 14px),
-        linear-gradient(145deg, var(--nogal-profundo) 0%, #2a1d14 54%, #1e3324 100%);
-      color: var(--blanco);
-      border: 1px solid rgba(185, 141, 59, 0.45);
-      border-radius: 20px;
-      padding: 44px 40px 34px;
-      margin-bottom: 26px;
-      box-shadow: var(--sombra-md);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero-top-grid {
-      display: grid;
-      grid-template-columns: 1.35fr 0.85fr;
-      gap: 32px;
-      align-items: center;
-    }
-
     .eyebrow {
       display: inline-block;
       font-size: 0.71rem;
@@ -376,92 +353,6 @@
       border: 1px solid rgba(226, 194, 120, 0.36);
       padding: 5px 12px;
       border-radius: 999px;
-    }
-
-    .hero-rustico h2 {
-      margin: 16px 0 12px;
-      font-size: 2.75rem;
-      line-height: 1.07;
-      color: var(--blanco);
-      font-weight: 700;
-    }
-
-    .hero-rustico .hero-sub {
-      margin: 0 0 24px;
-      font-size: 0.96rem;
-      color: #e4d8c4;
-      max-width: 620px;
-      line-height: 1.65;
-    }
-
-    .hero-ctas {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .hero-manifesto-card {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(226, 194, 120, 0.30);
-      border-radius: 14px;
-      padding: 22px;
-    }
-
-    .hero-manifesto-card h3 {
-      margin: 0 0 8px;
-      font-size: 1.35rem;
-      color: var(--laton-claro);
-    }
-
-    .hero-manifesto-card p {
-      margin: 0 0 14px;
-      font-size: 0.83rem;
-      color: #ddd0ba;
-      line-height: 1.55;
-    }
-
-    .hero-check-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 0.81rem;
-      color: #f0e6d5;
-    }
-
-    .hero-check-list li {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .hero-check-list svg {
-      color: var(--laton-claro);
-      flex-shrink: 0;
-    }
-
-    .hero-metrics {
-      margin-top: 28px;
-      padding-top: 20px;
-      border-top: 1px solid rgba(226, 194, 120, 0.24);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-    }
-
-    .metric-box strong {
-      display: block;
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 1.48rem;
-      color: var(--laton-claro);
-      line-height: 1.15;
-    }
-
-    .metric-box span {
-      font-size: 0.76rem;
-      color: #d6c8b2;
     }
 
     /* Alerts */
@@ -592,82 +483,10 @@
       line-height: 1.42;
     }
 
-    .hotel-info-box {
-      margin-top: 18px;
-      padding: 16px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(226, 194, 120, 0.25);
-    }
-
-    .hotel-info-title {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--laton-claro);
-      margin: 0 0 6px;
-    }
-
-    .hotel-info-desc {
-      margin: 0 0 12px;
-      font-size: 0.79rem;
-      color: #dfd2be;
-      line-height: 1.48;
-    }
-
-    .amenities-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px 10px;
-      margin-bottom: 12px;
-    }
-
-    .amenity-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      background: rgba(29, 21, 16, 0.42);
-      border: 1px solid rgba(226, 194, 120, 0.18);
-      border-radius: 8px;
-      padding: 8px 9px;
-    }
-
-    .amenity-item svg {
-      flex-shrink: 0;
-      color: var(--laton-claro);
-      margin-top: 2px;
-    }
-
-    .amenity-item strong {
-      display: block;
-      font-size: 0.74rem;
-      color: var(--blanco);
-      line-height: 1.25;
-    }
-
-    .amenity-item small {
-      display: block;
-      font-size: 0.69rem;
-      color: #cabaa2;
-      line-height: 1.3;
-      margin-top: 1px;
-    }
-
-    .hotel-contacto {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 12px;
-      font-size: 0.74rem;
-      color: #e4d8c5;
-      padding-top: 10px;
-      border-top: 1px solid rgba(226, 194, 120, 0.16);
-    }
-
     .editorial-foot {
       padding-top: 14px;
       border-top: 1px solid rgba(226, 194, 120, 0.24);
-      font-size: 0.76rem;
+      font-size: 0.77rem;
       color: #cfc0a8;
       display: flex;
       flex-wrap: wrap;
@@ -684,6 +503,13 @@
 
     .auth-panel-header {
       margin-bottom: 18px;
+    }
+
+    .auth-panel-note {
+      margin: 0 0 14px;
+      font-size: 0.84rem;
+      color: var(--texto-suave);
+      line-height: 1.45;
     }
 
     .auth-panel-header h3 {
@@ -776,7 +602,7 @@
     .rooms-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
+      gap: 20px;
     }
 
     .room-card {
@@ -871,22 +697,22 @@
       color: var(--texto-suave);
     }
 
-    .gastro-grid {
+    .posada-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
     }
 
-    .gastro-card {
+    .posada-card {
       background: var(--blanco);
       border: 1px solid var(--borde);
       border-top: 3px solid var(--laton);
       border-radius: 12px;
-      padding: 18px;
+      padding: 20px;
       box-shadow: var(--sombra-sm);
     }
 
-    .gastro-cat {
+    .posada-tag {
       font-size: 0.70rem;
       font-weight: 700;
       text-transform: uppercase;
@@ -894,54 +720,17 @@
       color: var(--arcilla);
     }
 
-    .gastro-card h3 {
-      margin: 4px 0 6px;
-      font-size: 1.32rem;
+    .posada-card h3 {
+      margin: 6px 0 8px;
+      font-size: 1.35rem;
       color: var(--nogal-profundo);
     }
 
-    .gastro-card p {
+    .posada-card p {
       margin: 0;
-      font-size: 0.81rem;
+      font-size: 0.83rem;
       color: var(--texto-suave);
-      line-height: 1.45;
-    }
-
-    .sec-trust-card {
-      background: linear-gradient(135deg, #213627 0%, #1c291f 100%);
-      color: var(--blanco);
-      border: 1px solid rgba(226, 194, 120, 0.36);
-      border-radius: var(--radio-lg);
-      padding: 28px;
-      box-shadow: var(--sombra-md);
-    }
-
-    .sec-trust-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-top: 18px;
-    }
-
-    .trust-pill {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(226, 194, 120, 0.24);
-      border-radius: 10px;
-      padding: 14px;
-    }
-
-    .trust-pill strong {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--laton-claro);
-      margin-bottom: 4px;
-    }
-
-    .trust-pill span {
-      font-size: 0.78rem;
-      color: #dae5dc;
-      line-height: 1.45;
-      display: block;
+      line-height: 1.5;
     }
 
     /* Info Notice */
@@ -1429,63 +1218,29 @@
       background: var(--bg-crema);
     }
 
-    /* Footer Editorial Multi-columna */
+    /* Footer compacto */
     footer {
       background: linear-gradient(180deg, var(--nogal-medio) 0%, var(--nogal-profundo) 100%);
       color: #d8cbb6;
       border-top: 2px solid var(--laton);
-      padding: 32px 24px 22px;
-      font-size: 0.82rem;
-    }
-
-    .footer-grid {
-      max-width: 1180px;
-      margin: 0 auto 20px;
-      display: grid;
-      grid-template-columns: 1.4fr 1fr 1fr;
-      gap: 24px;
-    }
-
-    .footer-grid h4 {
-      margin: 0 0 8px;
-      font-size: 1.2rem;
-      color: var(--laton-claro);
-    }
-
-    .footer-grid p, .footer-grid li {
-      margin: 0 0 5px;
+      padding: 20px 24px;
       font-size: 0.80rem;
-      color: #d4c6b0;
-      line-height: 1.5;
     }
 
-    .footer-grid ul {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    .footer-grid a {
-      color: #e4d8c5;
-      text-decoration: none;
-    }
-
-    .footer-grid a:hover {
-      color: var(--laton-claro);
-      text-decoration: underline;
-    }
-
-    .footer-bottom {
+    .footer-compact {
       max-width: 1180px;
       margin: 0 auto;
-      padding-top: 14px;
-      border-top: 1px solid rgba(226, 194, 120, 0.22);
       display: flex;
       justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      font-size: 0.76rem;
-      color: #bfb09a;
+      gap: 10px 24px;
+      color: #d4c6b0;
+    }
+
+    .footer-compact strong {
+      color: var(--laton-claro);
+      font-weight: 600;
     }
 
     .oculto {
@@ -1493,7 +1248,7 @@
     }
 
     @media (max-width: 980px) {
-      .hero-top-grid, .auth-shell {
+      .auth-shell {
         grid-template-columns: 1fr;
       }
       .auth-editorial {
@@ -1501,10 +1256,7 @@
         border-bottom: 1px solid rgba(185, 141, 59, 0.35);
         padding: 28px 24px;
       }
-      .rooms-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-      .gastro-grid, .sec-trust-grid {
+      .rooms-grid, .posada-grid {
         grid-template-columns: 1fr 1fr;
       }
     }
@@ -1516,13 +1268,7 @@
       .nav-links {
         display: none;
       }
-      .hero-rustico {
-        padding: 28px 20px;
-      }
-      .hero-rustico h2 {
-        font-size: 2.05rem;
-      }
-      .hero-metrics, .grid-2, .grid-3, .amenities-grid, .rooms-grid, .gastro-grid, .sec-trust-grid, .factura-meta-grid, .factura-conversion-dual, .footer-grid {
+      .grid-2, .grid-3, .rooms-grid, .posada-grid, .factura-meta-grid, .factura-conversion-dual {
         grid-template-columns: 1fr;
       }
       .card, .auth-panel {
@@ -1551,7 +1297,7 @@
 
   <header>
     <div class="header-inner">
-      <a href="#heroLanding" class="brand">
+      <a href="#seccionAuth" class="brand">
         <div class="brand-mark" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3v18"></path>
@@ -1563,24 +1309,22 @@
         </div>
         <div>
           <h1>POSADA DEL ROBLE</h1>
-          <p>Hotel Boutique &amp; Bosque Nuboso</p>
+          <p>Hotel Boutique</p>
         </div>
       </a>
 
       <nav id="navPublica" class="nav-links" aria-label="Navegación principal">
-        <a href="#heroLanding">La Posada</a>
+        <a href="#seccionAuth">Acceso</a>
         <a href="#secHabitaciones">Habitaciones</a>
-        <a href="#secGastronomia">Gastronomía</a>
-        <a href="#secSeguridad">Seguridad</a>
-        <a href="#seccionAuth" class="btn btn-laton">Reservar Ahora</a>
+        <a href="#secPosada">La Posada</a>
       </nav>
 
       <div class="header-actions">
-        <span id="badgeSesionSegura" class="security-pill-nav oculto" title="Sesión firmada HMAC con expiración automática por inactividad">
+        <span id="badgeSesionSegura" class="security-pill-nav oculto" title="Sesión protegida con cierre automático por inactividad">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
           </svg>
-          Sesión Protegida
+          Sesión segura
         </span>
         <div id="usuarioChip" class="user-chip oculto">
           <div id="lblUsuarioIniciales" class="user-avatar">HR</div>
@@ -1600,75 +1344,14 @@
       <button type="button" class="alerta-cerrar" aria-label="Cerrar aviso" onclick="ocultarAlerta()">&times;</button>
     </div>
 
-    <!-- HERO EDITORIAL RÚSTICO (inspirado en lodges rústicos boutique de Costa Rica) -->
-    <section id="heroLanding" class="hero-rustico">
-      <div class="hero-top-grid">
-        <div>
-          <span class="eyebrow">Hospitalidad Rústica &amp; Sostenible &middot; Costa Rica</span>
-          <h2>Refugio en Madera de Roble, Serenidad y Naturaleza</h2>
-          <p class="hero-sub">
-            Inspirado en los refugios artesanales de montaña del país, Posada del Roble combina arquitectura cálida en madera noble, cocina de horno de leña y suites panorámicas con un portal de reservaciones encriptado en Colones (₡) y Dólares ($ USD).
-          </p>
-          <div class="hero-ctas">
-            <button type="button" class="btn btn-laton" style="padding:12px 22px; font-size:0.92rem;" onclick="irAFormularioAuth('registro')">
-              Crear Cuenta para Reservar
-            </button>
-            <button type="button" class="btn btn-outline-claro" onclick="irAFormularioAuth('login')">
-              Iniciar Sesión con mi Correo
-            </button>
-          </div>
-        </div>
-
-        <div class="hero-manifesto-card">
-          <h3>La Experiencia del Roble</h3>
-          <p>
-            Cuatro pisos diseñados para el descanso profundo: camas en madera curada, jacuzzis térmicos bajo brisa marina y gastronomía artesanal con ingredientes de granja.
-          </p>
-          <ul class="hero-check-list">
-            <li>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              <span>Reservación inmediata en CRC (₡) o USD ($)</span>
-            </li>
-            <li>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              <span>Facturación con conversión automática al instante</span>
-            </li>
-            <li>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              <span>Acceso seguro exclusivo por correo con reserva previa</span>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="hero-metrics">
-        <div class="metric-box">
-          <strong>26 Habitaciones</strong>
-          <span>Suites, Familiares y Estándar</span>
-        </div>
-        <div class="metric-box">
-          <strong>4 Niveles</strong>
-          <span>Balcones y vistas panorámicas</span>
-        </div>
-        <div class="metric-box">
-          <strong>₡ CRC &amp; $ USD</strong>
-          <span>Conversión exacta al facturar</span>
-        </div>
-        <div class="metric-box">
-          <strong>HMAC-SHA256</strong>
-          <span>Sesiones firmadas y cierre automático</span>
-        </div>
-      </div>
-    </section>
-
     <!-- SECCIÓN 1: INICIAR SESIÓN O CREAR CUENTA -->
     <section id="seccionAuth" class="auth-shell">
       <aside class="auth-editorial">
         <div>
-          <span class="eyebrow">Portal Oficial de Huéspedes</span>
-          <h2>Su estadía en Posada del Roble comienza aquí</h2>
+          <span class="eyebrow">Hotel Boutique &middot; Costa Rica</span>
+          <h2>Refugio en Madera de Roble</h2>
           <p class="auth-editorial-lead">
-            Acceda con el correo electrónico de sus reservaciones registradas o cree su perfil completo de huésped para cotizar y confirmar su estancia en línea.
+            Arquitectura cálida en madera noble, cocina artesanal y suites con jacuzzi para una estadía serena.
           </p>
 
           <div class="feature-list">
@@ -1680,8 +1363,8 @@
                 </svg>
               </div>
               <div>
-                <strong>Acceso Verificado por Correo</strong>
-                <span>Solo correos electrónicos que ya tengan al menos una reservación registrada pueden iniciar sesión.</span>
+                <strong>Acceso por Correo Registrado</strong>
+                <span>Solo huéspedes con al menos una reservación pueden ingresar.</span>
               </div>
             </div>
 
@@ -1693,8 +1376,8 @@
                 </svg>
               </div>
               <div>
-                <strong>Reservaciones en Colones (₡) o Dólares ($)</strong>
-                <span>Cotice y reserve en la moneda que prefiera con IVA del 16%, Tasa Cero y conversión automática al facturar.</span>
+                <strong>Tarifas en ₡ CRC y $ USD</strong>
+                <span>Cotice en la moneda que prefiera con conversión automática al facturar.</span>
               </div>
             </div>
 
@@ -1705,79 +1388,19 @@
                 </svg>
               </div>
               <div>
-                <strong>Privacidad y Sesión Protegida</strong>
-                <span>Tokens firmados por sesión, bloqueo contra intentos repetidos y cierre automático tras 15 minutos sin actividad.</span>
+                <strong>Confirmación al Instante</strong>
+                <span>Reciba su código y consulte su historial en cualquier momento.</span>
               </div>
-            </div>
-          </div>
-
-          <div class="hotel-info-box">
-            <p class="hotel-info-title">Sobre Posada del Roble</p>
-            <p class="hotel-info-desc">
-              Hotel boutique de arquitectura rústica en madera de roble con 26 habitaciones distribuidas en 4 pisos: categorías Simple, Doble Estándar, Familiar y Suites Ejecutiva y Presidencial.
-            </p>
-            <div class="amenities-grid">
-              <div class="amenity-item">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
-                  <path d="M7 2v20"></path>
-                  <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>
-                </svg>
-                <div>
-                  <strong>Restaurante &amp; Room Service</strong>
-                  <small>Desayunos, cortes y cenas de autor</small>
-                </div>
-              </div>
-
-              <div class="amenity-item">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
-                  <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
-                  <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
-                  <line x1="12" y1="20" x2="12.01" y2="20"></line>
-                </svg>
-                <div>
-                  <strong>Wi-Fi 6 &amp; Frigobar</strong>
-                  <small>Incluido en cada habitación</small>
-                </div>
-              </div>
-
-              <div class="amenity-item">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
-                </svg>
-                <div>
-                  <strong>Suites con Jacuzzi y Vista</strong>
-                  <small>Balcón privado y vista al mar</small>
-                </div>
-              </div>
-
-              <div class="amenity-item">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
-                <div>
-                  <strong>Recepción 24/7</strong>
-                  <small>Asistencia directa al huésped</small>
-                </div>
-              </div>
-            </div>
-
-            <div class="hotel-contacto">
-              <span>Costa Rica &middot; Montaña y Pacífico</span>
-              <span>Tel. +506 2645-8000</span>
-              <span>reservas@posadadelroble.cr</span>
             </div>
           </div>
         </div>
 
         <div class="editorial-foot">
-          <span>Check-in: 2:00 p.m.</span>
+          <span>Check-in 2:00 p.m.</span>
           <span>&bull;</span>
-          <span>Check-out: 11:00 a.m.</span>
+          <span>Check-out 11:00 a.m.</span>
           <span>&bull;</span>
-          <span>CRC (₡) y USD ($)</span>
+          <span>Tel. +506 2645-8000</span>
         </div>
       </aside>
 
@@ -1794,16 +1417,9 @@
 
         <!-- FORMULARIO LOGIN -->
         <form id="formLogin" novalidate onsubmit="event.preventDefault(); iniciarSesion();">
-          <div class="info-banner">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10"></circle>
-              <path d="M12 16v-4"></path>
-              <path d="M12 8h.01"></path>
-            </svg>
-            <span>
-              El inicio de sesión está habilitado exclusivamente para <strong>correos electrónicos que ya cuenten con al menos una reservación registrada</strong>.
-            </span>
-          </div>
+          <p class="auth-panel-note">
+            Disponible únicamente para correos que ya cuenten con al menos una reservación registrada.
+          </p>
 
           <div class="campo">
             <label for="txtLoginEmail">Correo Electrónico <span class="req">*</span></label>
@@ -1821,6 +1437,10 @@
             Ingresar a Mis Reservaciones
           </button>
 
+          <p class="auth-nota-legal">
+            Su sesión se protege automáticamente con cierre tras 15 minutos de inactividad.
+          </p>
+
           <p class="auth-footer-switch">
             ¿Aún no ha realizado una reservación?
             <button type="button" class="link-btn" onclick="cambiarTabAuth('registro')">Crear cuenta para reservar</button>
@@ -1829,16 +1449,9 @@
 
         <!-- FORMULARIO CREAR CUENTA -->
         <form id="formRegistro" class="oculto" novalidate onsubmit="event.preventDefault(); crearCuenta();">
-          <div class="info-banner">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
-              <path d="M19 8v6M22 11h-6"></path>
-            </svg>
-            <span>
-              Complete <strong>todos los campos obligatorios (*)</strong> para registrar sus datos y pasar de inmediato a reservar su habitación.
-            </span>
-          </div>
+          <p class="auth-panel-note">
+            Complete todos los campos obligatorios (*) para crear su perfil y pasar a reservar.
+          </p>
 
           <div class="grid-2">
             <div class="campo">
@@ -1908,26 +1521,25 @@
     <section id="secHabitaciones" class="section-block">
       <div class="section-head">
         <div>
-          <span class="section-kicker">Alojamiento Boutique</span>
-          <h2>Habitaciones &amp; Suites en Madera de Roble</h2>
+          <span class="section-kicker">Alojamiento</span>
+          <h2>Habitaciones &amp; Suites</h2>
         </div>
-        <p>Cinco categorías diseñadas con calidez artesanal y equipamiento moderno. Elija su favorita para iniciar la reservación en Colones o Dólares.</p>
+        <p>Cinco categorías en madera noble con tarifas en Colones y Dólares.</p>
       </div>
 
       <div class="rooms-grid">
         <article class="room-card">
           <div>
             <div class="room-top-band">
-              <span>Categoría Estándar</span>
+              <span>Estándar</span>
               <span>1 Adulto</span>
             </div>
             <div class="room-body">
               <h3>Habitación Simple</h3>
-              <p class="room-desc">Habitación individual rústica con cama Queen en madera noble, escritorio artesanal, Wi-Fi 6 y frigobar surtido.</p>
+              <p class="room-desc">Cama Queen en madera noble, escritorio artesanal, Wi-Fi 6 y frigobar.</p>
               <div class="room-tags">
                 <span class="room-tag">Cama Queen</span>
                 <span class="room-tag">Wi-Fi 6</span>
-                <span class="room-tag">Frigobar</span>
               </div>
             </div>
           </div>
@@ -1936,19 +1548,19 @@
               <strong>₡75,000.00 / noche</strong>
               <small>Equiv. $145.63 USD aprox.</small>
             </div>
-            <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" onclick="elegirCategoriaDesdeGaleria(1)">Reservar</button>
+            <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Simple">Reservar</button>
           </div>
         </article>
 
         <article class="room-card">
           <div>
             <div class="room-top-band">
-              <span>Preferida por Parejas</span>
+              <span>Para Parejas</span>
               <span>2 Adultos &middot; 1 Niño</span>
             </div>
             <div class="room-body">
               <h3>Doble Estándar</h3>
-              <p class="room-desc">Dos camas matrimoniales en madera de roble, ventanales amplios con opciones de vista al mar, Wi-Fi 6 y frigobar.</p>
+              <p class="room-desc">Dos camas matrimoniales en madera de roble y ventanales amplios.</p>
               <div class="room-tags">
                 <span class="room-tag">2 Matrimoniales</span>
                 <span class="room-tag">Opción Vista al Mar</span>
@@ -1960,7 +1572,7 @@
               <strong>₡158,000.00 / noche</strong>
               <small>Equiv. $306.80 USD aprox.</small>
             </div>
-            <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" onclick="elegirCategoriaDesdeGaleria(2)">Reservar</button>
+            <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Doble Estándar">Reservar</button>
           </div>
         </article>
 
@@ -1972,11 +1584,10 @@
             </div>
             <div class="room-body">
               <h3>Suite Ejecutiva</h3>
-              <p class="room-desc">Cama King con dosel artesanal, balcón privado, jacuzzi térmico y vista panorámica al océano.</p>
+              <p class="room-desc">Cama King con dosel, balcón privado, jacuzzi térmico y vista al mar.</p>
               <div class="room-tags">
                 <span class="room-tag">Cama King</span>
                 <span class="room-tag">Jacuzzi Térmico</span>
-                <span class="room-tag">Vista al Mar</span>
               </div>
             </div>
           </div>
@@ -1985,19 +1596,19 @@
               <strong>₡310,000.00 / noche</strong>
               <small>Equiv. $601.94 USD aprox.</small>
             </div>
-            <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" onclick="elegirCategoriaDesdeGaleria(3)">Reservar</button>
+            <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Suite Ejecutiva">Reservar</button>
           </div>
         </article>
 
         <article class="room-card">
           <div>
             <div class="room-top-band">
-              <span>Ideal para Grupos</span>
+              <span>Para Grupos</span>
               <span>4 Adultos &middot; 3 Niños</span>
             </div>
             <div class="room-body">
               <h3>Suite Familiar</h3>
-              <p class="room-desc">Dos ambientes amplios conectados con mobiliario de roble, pensados para familias o estancias prolongadas.</p>
+              <p class="room-desc">Dos ambientes amplios conectados con mobiliario de roble.</p>
               <div class="room-tags">
                 <span class="room-tag">2 Ambientes</span>
                 <span class="room-tag">Hasta 7 Huéspedes</span>
@@ -2009,22 +1620,21 @@
               <strong>₡376,000.00 / noche</strong>
               <small>Equiv. $730.10 USD aprox.</small>
             </div>
-            <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" onclick="elegirCategoriaDesdeGaleria(5)">Reservar</button>
+            <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Familiar">Reservar</button>
           </div>
         </article>
 
         <article class="room-card">
           <div>
             <div class="room-top-band">
-              <span>Máxima Exclusividad</span>
+              <span>Exclusiva</span>
               <span>4 Adultos &middot; 2 Niños</span>
             </div>
             <div class="room-body">
               <h3>Suite Presidencial</h3>
-              <p class="room-desc">Ubicada en los pisos más altos: sala privada con chimenea rústica, jacuzzi, terraza frente al mar y frigobar premium.</p>
+              <p class="room-desc">Piso alto con sala privada, chimenea rústica, jacuzzi y terraza frente al mar.</p>
               <div class="room-tags">
-                <span class="room-tag">Chimenea Rústica</span>
-                <span class="room-tag">Jacuzzi</span>
+                <span class="room-tag">Chimenea y Jacuzzi</span>
                 <span class="room-tag">Piso Alto</span>
               </div>
             </div>
@@ -2034,73 +1644,40 @@
               <strong>₡700,000.00 / noche</strong>
               <small>Equiv. $1,359.22 USD aprox.</small>
             </div>
-            <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" onclick="elegirCategoriaDesdeGaleria(4)">Reservar</button>
+            <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Suite Presidencial">Reservar</button>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- SECCIÓN: GASTRONOMÍA DE HORNO DE LEÑA -->
-    <section id="secGastronomia" class="section-block">
+    <!-- SECCIÓN: LA POSADA -->
+    <section id="secPosada" class="section-block">
       <div class="section-head">
         <div>
-          <span class="section-kicker">Cocina del Campo a la Mesa</span>
-          <h2>Gastronomía Rústica &amp; Room Service</h2>
+          <span class="section-kicker">Hospitalidad y Servicios</span>
+          <h2>La Posada</h2>
         </div>
-        <p>Nuestra cocina prepara desayunos típicos, cortes a las brasas y repostería en horno de leña con cargo directo a su reservación.</p>
+        <p>Detalles pensados para su comodidad desde la reservación hasta su estadía.</p>
       </div>
 
-      <div class="gastro-grid">
-        <div class="gastro-card">
-          <span class="gastro-cat">Desayuno Típico</span>
-          <h3>Gallo Pinto &amp; Viajero</h3>
-          <p>Huevos de granja, pan artesanal recién horneado, natilla, plátano maduro y queso tierno desde ₡8,500.</p>
-        </div>
-        <div class="gastro-card">
-          <span class="gastro-cat">Brasas de Roble</span>
-          <h3>Asado del Roble</h3>
-          <p>Corte fino de lomito sellado a las brasas con papas rústicas aromatizadas y reducción de hierbas.</p>
-        </div>
-        <div class="gastro-card">
-          <span class="gastro-cat">Especialidad Marina</span>
-          <h3>Corvina y Salmón</h3>
-          <p>Filetes frescos al ajillo o mantequilla de finas hierbas acompañados con vegetales salteados.</p>
-        </div>
-        <div class="gastro-card">
-          <span class="gastro-cat">Horno de Leña &amp; Bar</span>
-          <h3>Tartas &amp; Coctelería</h3>
-          <p>Tarta rústica de manzana con miel y canela, frescos naturales de cas, cocteles tropicales y agua pura de cortesía.</p>
-        </div>
-      </div>
-    </section>
+      <div class="posada-grid">
+        <article class="posada-card">
+          <span class="posada-tag">Cocina Artesanal</span>
+          <h3>Gastronomía &amp; Room Service</h3>
+          <p>Desayunos típicos, cortes a las brasas y horno de leña con cargo directo a su habitación.</p>
+        </article>
 
-    <!-- SECCIÓN: SEGURIDAD Y CONFIANZA -->
-    <section id="secSeguridad" class="section-block">
-      <div class="sec-trust-card">
-        <span class="eyebrow">Seguridad del Portal y Privacidad</span>
-        <h2 style="color:var(--blanco); margin:12px 0 6px; font-size:2.0rem;">Protección de su Cuenta, Reservas y Facturas</h2>
-        <p style="margin:0; font-size:0.89rem; color:#d8e4db; max-width:740px;">
-          Posada del Roble aplica múltiples capas de defensa entre su navegador y nuestra API para resguardar su información personal y sus comprobantes.
-        </p>
+        <article class="posada-card">
+          <span class="posada-tag">Moneda Flexible</span>
+          <h3>Facturación Dual CRC / USD</h3>
+          <p>Cotice, reserve y descargue sus comprobantes en Colones o Dólares con conversión al instante.</p>
+        </article>
 
-        <div class="sec-trust-grid">
-          <div class="trust-pill">
-            <strong>Acceso por Reserva Previa</strong>
-            <span>El inicio de sesión por correo solo autoriza huéspedes con historial o reservación registrada en el hotel.</span>
-          </div>
-          <div class="trust-pill">
-            <strong>Sesión HMAC-SHA256</strong>
-            <span>Cada sesión emite un token firmado temporal en memoria de pestaña con revocación inmediata al cerrar sesión.</span>
-          </div>
-          <div class="trust-pill">
-            <strong>Aislamiento Anti-IDOR</strong>
-            <span>Solo usted puede consultar sus propias reservaciones y facturas en Colones o Dólares según su token de huésped.</span>
-          </div>
-          <div class="trust-pill">
-            <strong>Cabeceras CSP &amp; Anti-Brute-Force</strong>
-            <span>Limitación automática de intentos fallidos, validación contra inyecciones HTML y políticas estrictas CSP y X-Frame-Options.</span>
-          </div>
-        </div>
+        <article class="posada-card">
+          <span class="posada-tag">Acceso Exclusivo</span>
+          <h3>Privacidad Protegida</h3>
+          <p>Ingreso verificado por correo con reserva previa, resguardo estricto de sus datos y cierre automático de sesión.</p>
+        </article>
       </div>
     </section>
 
@@ -2332,33 +1909,9 @@
   </div>
 
   <footer>
-    <div class="footer-grid">
-      <div>
-        <h4>Posada del Roble — Hotel Boutique</h4>
-        <p>Refugio de arquitectura rústica en madera de roble, hospitalidad personalizada y gastronomía de horno de leña en Costa Rica.</p>
-        <p>Tarifas y facturación disponibles en Colones Costarricenses (₡) y Dólares Estadounidenses ($ USD).</p>
-      </div>
-      <div>
-        <h4>Navegación</h4>
-        <ul>
-          <li><a href="#heroLanding">La Posada</a></li>
-          <li><a href="#secHabitaciones">Habitaciones &amp; Suites</a></li>
-          <li><a href="#secGastronomia">Gastronomía</a></li>
-          <li><a href="#secSeguridad">Seguridad al Huésped</a></li>
-          <li><a href="#seccionAuth">Acceso de Huéspedes</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Contacto &amp; Horarios</h4>
-        <p>Costa Rica &middot; Montaña y Pacífico</p>
-        <p>Teléfono: +506 2645-8000</p>
-        <p>Correo: reservas@posadadelroble.cr</p>
-        <p>Check-In: 2:00 p.m. &middot; Check-Out: 11:00 a.m.</p>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>Posada del Roble &copy; 2026 — Portal Oficial de Reservaciones</span>
-      <span>Conexión protegida &middot; Sesiones firmadas por huésped</span>
+    <div class="footer-compact">
+      <span><strong>Posada del Roble</strong> &copy; 2026 &mdash; Hotel Boutique, Costa Rica</span>
+      <span>Check-in 2:00 p.m. &middot; Check-out 11:00 a.m. &middot; Tel. +506 2645-8000 &middot; reservas@posadadelroble.cr</span>
     </div>
   </footer>
 
@@ -2404,7 +1957,7 @@
     let facturaReservaIdActual = null;
     let facturaMonedaActual = "CRC";
     let ultimaFacturaData = null;
-    let categoriaPreseleccionadaId = null;
+    let categoriaPreseleccionadaNombre = null;
     let intentosFallidosLogin = 0;
     let bloqueoLoginHasta = 0;
     let bloqueoInterval = null;
@@ -2423,6 +1976,12 @@
       document.addEventListener(evt, () => {
         if (clienteActual) reiniciarTemporizadorInactividad();
       }, { passive: true });
+    });
+
+    document.getElementById("secHabitaciones").addEventListener("click", function (e) {
+      const btn = e.target.closest("button[data-categoria]");
+      if (!btn) return;
+      elegirCategoriaPorNombre(btn.dataset.categoria || "");
     });
 
     document.getElementById("tablaMisReservas").addEventListener("click", function (e) {
@@ -2492,22 +2051,32 @@
       return /[<>]/.test(texto || "");
     }
 
-    function irAFormularioAuth(modo) {
-      cambiarTabAuth(modo);
-      document.getElementById("seccionAuth").scrollIntoView({ behavior: "smooth", block: "start" });
+    function seleccionarCategoriaEnCombo(cmb, nombreCategoria) {
+      if (!cmb || !nombreCategoria) return false;
+      const objetivo = nombreCategoria.trim().toLowerCase();
+      for (const opt of cmb.options) {
+        const texto = (opt.textContent || "").trim().toLowerCase();
+        if (texto === objetivo || texto.includes(objetivo)) {
+          cmb.value = opt.value;
+          return true;
+        }
+      }
+      return false;
     }
 
-    function elegirCategoriaDesdeGaleria(tipoId) {
-      categoriaPreseleccionadaId = tipoId;
+    function elegirCategoriaPorNombre(nombreCategoria) {
+      categoriaPreseleccionadaNombre = nombreCategoria;
       if (clienteActual) {
         const cmb = document.getElementById("cmbTipoHab");
-        cmb.value = String(tipoId);
-        alCambiarTipoHab(true);
+        if (seleccionarCategoriaEnCombo(cmb, nombreCategoria)) {
+          categoriaPreseleccionadaNombre = null;
+          alCambiarTipoHab(true);
+        }
         document.getElementById("seccionReserva").scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
       cambiarTabAuth("registro");
-      mostrarAlerta("Complete sus datos o inicie sesión con su correo para reservar la categoría seleccionada.");
+      mostrarAlerta(`Complete sus datos o inicie sesión con su correo para reservar la categoría ${nombreCategoria}.`);
       document.getElementById("seccionAuth").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
@@ -3026,7 +2595,7 @@
     }
 
     function alternarVistasPublicas(visible) {
-      ["heroLanding", "seccionAuth", "secHabitaciones", "secGastronomia", "secSeguridad", "navPublica"].forEach(id => {
+      ["seccionAuth", "secHabitaciones", "secPosada", "navPublica"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle("oculto", !visible);
       });
@@ -3123,9 +2692,9 @@
         cmb.appendChild(opt);
       });
 
-      if (categoriaPreseleccionadaId) {
-        cmb.value = String(categoriaPreseleccionadaId);
-        categoriaPreseleccionadaId = null;
+      if (categoriaPreseleccionadaNombre) {
+        seleccionarCategoriaEnCombo(cmb, categoriaPreseleccionadaNombre);
+        categoriaPreseleccionadaNombre = null;
       }
 
       alCambiarTipoHab(false);
