@@ -37,6 +37,6 @@
     }
   ],
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!img/).*)", "destination": "/index.html" }
   ]
 }

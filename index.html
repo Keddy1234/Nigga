@@ -416,11 +416,10 @@
 
     .auth-editorial {
       background:
-        radial-gradient(circle at 85% 15%, rgba(185, 141, 59, 0.20), transparent 45%),
-        radial-gradient(circle at 15% 90%, rgba(36, 64, 43, 0.24), transparent 50%),
-        linear-gradient(160deg, var(--nogal-profundo) 0%, #2d1e14 55%, #372519 100%);
+        linear-gradient(175deg, rgba(26, 18, 13, 0.68) 0%, rgba(30, 21, 15, 0.86) 62%, rgba(22, 15, 11, 0.94) 100%),
+        url('/img/posada-fachada.jpg') center/cover no-repeat;
       color: var(--blanco);
-      padding: 34px 30px;
+      padding: 36px 32px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -622,22 +621,57 @@
       box-shadow: var(--sombra-md);
     }
 
-    .room-top-band {
-      background: linear-gradient(135deg, var(--nogal-profundo), #322319);
-      color: var(--laton-claro);
-      padding: 16px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .room-media {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background-color: var(--nogal-profundo);
       border-bottom: 2px solid var(--laton);
     }
 
-    .room-top-band span {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
+    .room-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s ease;
+    }
+
+    .room-card:hover .room-media img {
+      transform: scale(1.045);
+    }
+
+    .room-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(22, 15, 11, 0.08) 28%, rgba(22, 15, 11, 0.72) 100%);
+      pointer-events: none;
+    }
+
+    .room-badges {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 10px;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .room-badge {
+      background: rgba(24, 17, 12, 0.78);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(226, 194, 120, 0.42);
+      color: #f6efe2;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.70rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: #e4d8c5;
     }
 
     .room-body {
@@ -707,9 +741,37 @@
       background: var(--blanco);
       border: 1px solid var(--borde);
       border-top: 3px solid var(--laton);
-      border-radius: 12px;
-      padding: 20px;
+      border-radius: 14px;
+      overflow: hidden;
       box-shadow: var(--sombra-sm);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .posada-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--sombra-md);
+    }
+
+    .posada-media {
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background-color: var(--nogal-profundo);
+    }
+
+    .posada-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s ease;
+    }
+
+    .posada-card:hover .posada-media img {
+      transform: scale(1.04);
+    }
+
+    .posada-body {
+      padding: 18px 20px 20px;
     }
 
     .posada-tag {
@@ -1530,9 +1592,12 @@
       <div class="rooms-grid">
         <article class="room-card">
           <div>
-            <div class="room-top-band">
-              <span>Estándar</span>
-              <span>1 Adulto</span>
+            <div class="room-media">
+              <img src="/img/hab-simple.jpg" alt="Habitación Simple en madera de roble con cama Queen" loading="lazy" />
+              <div class="room-badges">
+                <span class="room-badge">Estándar</span>
+                <span class="room-badge">1 Adulto</span>
+              </div>
             </div>
             <div class="room-body">
               <h3>Habitación Simple</h3>
@@ -1545,8 +1610,8 @@
           </div>
           <div class="room-foot">
             <div class="room-price">
-              <strong>₡75,000.00 / noche</strong>
-              <small>Equiv. $145.63 USD aprox.</small>
+              <strong>₡85,000.00 / noche</strong>
+              <small>Equiv. $165.05 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Simple">Reservar</button>
           </div>
@@ -1554,9 +1619,12 @@
 
         <article class="room-card">
           <div>
-            <div class="room-top-band">
-              <span>Para Parejas</span>
-              <span>2 Adultos &middot; 1 Niño</span>
+            <div class="room-media">
+              <img src="/img/hab-doble.jpg" alt="Habitación Doble Estándar con dos camas matrimoniales de roble" loading="lazy" />
+              <div class="room-badges">
+                <span class="room-badge">Para Parejas</span>
+                <span class="room-badge">2 Adultos &middot; 1 Niño</span>
+              </div>
             </div>
             <div class="room-body">
               <h3>Doble Estándar</h3>
@@ -1569,8 +1637,8 @@
           </div>
           <div class="room-foot">
             <div class="room-price">
-              <strong>₡158,000.00 / noche</strong>
-              <small>Equiv. $306.80 USD aprox.</small>
+              <strong>₡145,000.00 / noche</strong>
+              <small>Equiv. $281.55 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Doble Estándar">Reservar</button>
           </div>
@@ -1578,9 +1646,12 @@
 
         <article class="room-card">
           <div>
-            <div class="room-top-band">
-              <span>Confort Superior</span>
-              <span>2 Adultos &middot; 2 Niños</span>
+            <div class="room-media">
+              <img src="/img/hab-ejecutiva.jpg" alt="Suite Ejecutiva con cama King con dosel y balcón con jacuzzi" loading="lazy" />
+              <div class="room-badges">
+                <span class="room-badge">Confort Superior</span>
+                <span class="room-badge">2 Adultos &middot; 2 Niños</span>
+              </div>
             </div>
             <div class="room-body">
               <h3>Suite Ejecutiva</h3>
@@ -1593,8 +1664,8 @@
           </div>
           <div class="room-foot">
             <div class="room-price">
-              <strong>₡310,000.00 / noche</strong>
-              <small>Equiv. $601.94 USD aprox.</small>
+              <strong>₡235,000.00 / noche</strong>
+              <small>Equiv. $456.31 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Suite Ejecutiva">Reservar</button>
           </div>
@@ -1602,9 +1673,12 @@
 
         <article class="room-card">
           <div>
-            <div class="room-top-band">
-              <span>Para Grupos</span>
-              <span>4 Adultos &middot; 3 Niños</span>
+            <div class="room-media">
+              <img src="/img/hab-familiar.jpg" alt="Suite Familiar con dos ambientes amplios conectados en madera de roble" loading="lazy" />
+              <div class="room-badges">
+                <span class="room-badge">Para Grupos</span>
+                <span class="room-badge">4 Adultos &middot; 3 Niños</span>
+              </div>
             </div>
             <div class="room-body">
               <h3>Suite Familiar</h3>
@@ -1617,8 +1691,8 @@
           </div>
           <div class="room-foot">
             <div class="room-price">
-              <strong>₡376,000.00 / noche</strong>
-              <small>Equiv. $730.10 USD aprox.</small>
+              <strong>₡295,000.00 / noche</strong>
+              <small>Equiv. $572.82 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Familiar">Reservar</button>
           </div>
@@ -1626,9 +1700,12 @@
 
         <article class="room-card">
           <div>
-            <div class="room-top-band">
-              <span>Exclusiva</span>
-              <span>4 Adultos &middot; 2 Niños</span>
+            <div class="room-media">
+              <img src="/img/hab-presidencial.jpg" alt="Suite Presidencial con sala privada, chimenea rústica y terraza al mar" loading="lazy" />
+              <div class="room-badges">
+                <span class="room-badge">Exclusiva</span>
+                <span class="room-badge">4 Adultos &middot; 2 Niños</span>
+              </div>
             </div>
             <div class="room-body">
               <h3>Suite Presidencial</h3>
@@ -1641,8 +1718,8 @@
           </div>
           <div class="room-foot">
             <div class="room-price">
-              <strong>₡700,000.00 / noche</strong>
-              <small>Equiv. $1,359.22 USD aprox.</small>
+              <strong>₡455,000.00 / noche</strong>
+              <small>Equiv. $883.50 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Suite Presidencial">Reservar</button>
           </div>
@@ -1662,21 +1739,36 @@
 
       <div class="posada-grid">
         <article class="posada-card">
-          <span class="posada-tag">Cocina Artesanal</span>
-          <h3>Gastronomía &amp; Room Service</h3>
-          <p>Desayunos típicos, cortes a las brasas y horno de leña con cargo directo a su habitación.</p>
+          <div class="posada-media">
+            <img src="/img/posada-restaurante.jpg" alt="Restaurante rústico y horno artesanal de Posada del Roble" loading="lazy" />
+          </div>
+          <div class="posada-body">
+            <span class="posada-tag">Cocina Artesanal</span>
+            <h3>Gastronomía &amp; Room Service</h3>
+            <p>Desayunos típicos, cortes a las brasas y horno de leña con cargo directo a su habitación.</p>
+          </div>
         </article>
 
         <article class="posada-card">
-          <span class="posada-tag">Moneda Flexible</span>
-          <h3>Facturación Dual CRC / USD</h3>
-          <p>Cotice, reserve y descargue sus comprobantes en Colones o Dólares con conversión al instante.</p>
+          <div class="posada-media">
+            <img src="/img/posada-terraza.jpg" alt="Terraza panorámica de Posada del Roble en madera de roble" loading="lazy" />
+          </div>
+          <div class="posada-body">
+            <span class="posada-tag">Moneda Flexible</span>
+            <h3>Facturación Dual CRC / USD</h3>
+            <p>Cotice, reserve y descargue sus comprobantes en Colones o Dólares con conversión al instante.</p>
+          </div>
         </article>
 
         <article class="posada-card">
-          <span class="posada-tag">Acceso Exclusivo</span>
-          <h3>Privacidad Protegida</h3>
-          <p>Ingreso verificado por correo con reserva previa, resguardo estricto de sus datos y cierre automático de sesión.</p>
+          <div class="posada-media">
+            <img src="/img/posada-bosque.jpg" alt="Senderos y bosque nuboso alrededor de Posada del Roble" loading="lazy" />
+          </div>
+          <div class="posada-body">
+            <span class="posada-tag">Acceso Exclusivo</span>
+            <h3>Privacidad Protegida</h3>
+            <p>Ingreso verificado por correo con reserva previa, resguardo estricto de sus datos y cierre automático de sesión.</p>
+          </div>
         </article>
       </div>
     </section>
@@ -1917,25 +2009,25 @@
 
   <script>
     const TARIFAS_TIPO = {
-      "Simple":             { id: 1, adulto: 75000,  nino: 30000, adBase: 1, niBase: 0, desc: "Habitación individual rústica con cama Queen, Wi-Fi 6 y frigobar" },
-      "Doble Estándar":     { id: 2, adulto: 65000,  nino: 28000, adBase: 2, niBase: 1, desc: "Dos camas matrimoniales en madera de roble, Wi-Fi 6 y frigobar" },
-      "Suite Ejecutiva":    { id: 3, adulto: 110000, nino: 45000, adBase: 2, niBase: 2, desc: "Cama King con dosel, balcón, jacuzzi térmico y vista al mar" },
-      "Suite Presidencial": { id: 4, adulto: 145000, nino: 60000, adBase: 4, niBase: 2, desc: "Piso alto de lujo, sala con chimenea, jacuzzi, vista al mar y frigobar" },
-      "Familiar":           { id: 5, adulto: 70000,  nino: 32000, adBase: 4, niBase: 3, desc: "Dos ambientes amplios conectados, ideal para familias y grupos" }
+      "Simple":             { id: 1, adulto: 85000, nino: 25000, adBase: 1, niBase: 0, desc: "Habitación individual rústica con cama Queen, Wi-Fi 6 y frigobar" },
+      "Doble Estándar":     { id: 2, adulto: 60000, nino: 25000, adBase: 2, niBase: 1, desc: "Dos camas matrimoniales en madera de roble, Wi-Fi 6 y frigobar" },
+      "Suite Ejecutiva":    { id: 3, adulto: 85000, nino: 32500, adBase: 2, niBase: 2, desc: "Cama King con dosel, balcón, jacuzzi térmico y vista al mar" },
+      "Suite Presidencial": { id: 4, adulto: 95000, nino: 37500, adBase: 4, niBase: 2, desc: "Piso alto de lujo, sala con chimenea, jacuzzi, vista al mar y frigobar" },
+      "Familiar":           { id: 5, adulto: 55000, nino: 25000, adBase: 4, niBase: 3, desc: "Dos ambientes amplios conectados, ideal para familias y grupos" }
     };
 
     const MOCK_HABITACIONES = [
-      { id: 101, numero: "101", piso: 1, tipoHabitacionId: 1, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 75000 },
-      { id: 103, numero: "103", piso: 1, tipoHabitacionId: 2, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 158000 },
-      { id: 105, numero: "105", piso: 1, tipoHabitacionId: 1, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 75000 },
-      { id: 106, numero: "106", piso: 1, tipoHabitacionId: 2, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 158000 },
-      { id: 107, numero: "107", piso: 1, tipoHabitacionId: 5, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 376000 },
-      { id: 108, numero: "108", piso: 1, tipoHabitacionId: 5, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 376000 },
-      { id: 202, numero: "202", piso: 2, tipoHabitacionId: 3, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 310000 },
-      { id: 205, numero: "205", piso: 2, tipoHabitacionId: 2, tieneVistaMar: true, tieneJacuzzi: false, precioPorNoche: 158000 },
-      { id: 206, numero: "206", piso: 2, tipoHabitacionId: 3, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 310000 },
-      { id: 401, numero: "401", piso: 4, tipoHabitacionId: 4, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 700000 },
-      { id: 402, numero: "402", piso: 4, tipoHabitacionId: 4, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 700000 }
+      { id: 101, numero: "101", piso: 1, tipoHabitacionId: 1, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 85000 },
+      { id: 103, numero: "103", piso: 1, tipoHabitacionId: 2, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 145000 },
+      { id: 105, numero: "105", piso: 1, tipoHabitacionId: 1, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 85000 },
+      { id: 106, numero: "106", piso: 1, tipoHabitacionId: 2, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 145000 },
+      { id: 107, numero: "107", piso: 1, tipoHabitacionId: 5, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 295000 },
+      { id: 108, numero: "108", piso: 1, tipoHabitacionId: 5, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 295000 },
+      { id: 202, numero: "202", piso: 2, tipoHabitacionId: 3, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 235000 },
+      { id: 205, numero: "205", piso: 2, tipoHabitacionId: 2, tieneVistaMar: true, tieneJacuzzi: false, precioPorNoche: 145000 },
+      { id: 206, numero: "206", piso: 2, tipoHabitacionId: 3, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 235000 },
+      { id: 401, numero: "401", piso: 4, tipoHabitacionId: 4, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 455000 },
+      { id: 402, numero: "402", piso: 4, tipoHabitacionId: 4, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 455000 }
     ];
 
     const ES_EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

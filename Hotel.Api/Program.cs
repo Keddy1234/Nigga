@@ -96,11 +96,11 @@ try
     {
         var tipos = new List<TipoHabitacion>
         {
-            new() { Nombre = "Simple", Descripcion = "Habitación individual rústica con cama Queen, Wi-Fi 6 y frigobar", CapacidadAdultos = 1, CapacidadNinos = 0, PrecioBasePorNoche = 75000m },
-            new() { Nombre = "Doble Estándar", Descripcion = "Dos camas matrimoniales en madera de roble, Wi-Fi 6 y frigobar", CapacidadAdultos = 2, CapacidadNinos = 1, PrecioBasePorNoche = 158000m },
-            new() { Nombre = "Suite Ejecutiva", Descripcion = "Cama King con dosel, balcón, jacuzzi térmico y vista al mar", CapacidadAdultos = 2, CapacidadNinos = 2, PrecioBasePorNoche = 310000m },
-            new() { Nombre = "Suite Presidencial", Descripcion = "Piso alto de lujo, sala con chimenea, jacuzzi, vista al mar y frigobar", CapacidadAdultos = 4, CapacidadNinos = 2, PrecioBasePorNoche = 700000m },
-            new() { Nombre = "Familiar", Descripcion = "Dos ambientes amplios conectados, ideal para familias y grupos", CapacidadAdultos = 4, CapacidadNinos = 3, PrecioBasePorNoche = 376000m }
+            new() { Nombre = "Simple", Descripcion = "Habitación individual rústica con cama Queen, Wi-Fi 6 y frigobar", CapacidadAdultos = 1, CapacidadNinos = 0, PrecioBasePorNoche = 85000m },
+            new() { Nombre = "Doble Estándar", Descripcion = "Dos camas matrimoniales en madera de roble, Wi-Fi 6 y frigobar", CapacidadAdultos = 2, CapacidadNinos = 1, PrecioBasePorNoche = 145000m },
+            new() { Nombre = "Suite Ejecutiva", Descripcion = "Cama King con dosel, balcón, jacuzzi térmico y vista al mar", CapacidadAdultos = 2, CapacidadNinos = 2, PrecioBasePorNoche = 235000m },
+            new() { Nombre = "Suite Presidencial", Descripcion = "Piso alto de lujo, sala con chimenea, jacuzzi, vista al mar y frigobar", CapacidadAdultos = 4, CapacidadNinos = 2, PrecioBasePorNoche = 455000m },
+            new() { Nombre = "Familiar", Descripcion = "Dos ambientes amplios conectados, ideal para familias y grupos", CapacidadAdultos = 4, CapacidadNinos = 3, PrecioBasePorNoche = 295000m }
         };
         db.TiposHabitacion.AddRange(tipos);
         db.SaveChanges();
@@ -183,11 +183,34 @@ try
                 FechaFin = DateTime.Today.AddDays(3),
                 CantidadHuespedes = 2,
                 Estado = EstadoReservacion.Confirmada,
-                CostoTotal = 366560m,
+                CostoTotal = 336400m,
                 Observaciones = "Reservación inicial confirmada | Modalidad: Pago de Contado"
             });
             db.SaveChanges();
         }
+    }
+    else
+    {
+        var preciosActualizados = new Dictionary<string, (decimal Anterior, decimal Nuevo)>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Simple"] = (75000m, 85000m),
+            ["Doble Estándar"] = (158000m, 145000m),
+            ["Suite Ejecutiva"] = (310000m, 235000m),
+            ["Suite Presidencial"] = (700000m, 455000m),
+            ["Familiar"] = (376000m, 295000m)
+        };
+
+        bool huboCambiosTarifas = false;
+        foreach (var tipo in db.TiposHabitacion.ToList())
+        {
+            if (preciosActualizados.TryGetValue(tipo.Nombre, out var regla) && tipo.PrecioBasePorNoche == regla.Anterior)
+            {
+                tipo.PrecioBasePorNoche = regla.Nuevo;
+                huboCambiosTarifas = true;
+            }
+        }
+        if (huboCambiosTarifas)
+            db.SaveChanges();
     }
 }
 catch

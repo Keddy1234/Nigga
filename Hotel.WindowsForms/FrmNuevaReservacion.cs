@@ -26,11 +26,11 @@ namespace Hotel.WindowsForms
 
         private static readonly List<InfoTarifaTipo> _tarifasPorTipo = new()
         {
-            new("Simple", "Habitación individual rústica con cama Queen, Wi-Fi 6 y frigobar", 1, 0, 75000m, 30000m),
-            new("Doble Estándar", "Dos camas matrimoniales en madera de roble, Wi-Fi 6 y frigobar", 2, 1, 65000m, 28000m),
-            new("Suite Ejecutiva", "Cama King con dosel, balcón, jacuzzi térmico y vista al mar", 2, 2, 110000m, 45000m),
-            new("Suite Presidencial", "Piso alto de lujo, sala con chimenea, jacuzzi, vista al mar y frigobar", 4, 2, 145000m, 60000m),
-            new("Familiar", "Dos ambientes amplios conectados, ideal para familias y grupos", 4, 3, 70000m, 32000m)
+            new("Simple", "Habitación individual rústica con cama Queen, Wi-Fi 6 y frigobar", 1, 0, 85000m, 25000m),
+            new("Doble Estándar", "Dos camas matrimoniales en madera de roble, Wi-Fi 6 y frigobar", 2, 1, 60000m, 25000m),
+            new("Suite Ejecutiva", "Cama King con dosel, balcón, jacuzzi térmico y vista al mar", 2, 2, 85000m, 32500m),
+            new("Suite Presidencial", "Piso alto de lujo, sala con chimenea, jacuzzi, vista al mar y frigobar", 4, 2, 95000m, 37500m),
+            new("Familiar", "Dos ambientes amplios conectados, ideal para familias y grupos", 4, 3, 55000m, 25000m)
         };
 
         private sealed class ItemComboHabitacion
