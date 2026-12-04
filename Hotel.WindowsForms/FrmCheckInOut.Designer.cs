@@ -563,7 +563,7 @@ namespace Hotel.WindowsForms
             lblTipoCambioPago.Name = "lblTipoCambioPago";
             lblTipoCambioPago.Size = new Size(64, 14);
             lblTipoCambioPago.TabIndex = 9;
-            lblTipoCambioPago.Text = "TC: ₡515";
+            lblTipoCambioPago.Text = "TC: ₡442.39";
             // 
             // btnCheckOut
             // 

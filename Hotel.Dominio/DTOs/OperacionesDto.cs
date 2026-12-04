@@ -15,7 +15,7 @@ public class CotizacionDto
     public decimal AnticipoMinimo { get; set; }
 
     public Moneda Moneda { get; set; } = Moneda.CRC;
-    public decimal TipoCambioUsd { get; set; } = Reglas.ConversorMoneda.TipoCambioUsdDefecto;
+    public decimal TipoCambioUsd { get; set; } = Reglas.ConversorMoneda.TipoCambioUsdActual;
     public decimal TarifaBaseUsd { get; set; }
     public decimal HospedajeUsd { get; set; }
     public decimal RecargoPersonasExtraUsd { get; set; }
@@ -79,7 +79,7 @@ public class EstadoCuentaDto
 
     public Moneda MonedaReserva { get; set; } = Moneda.CRC;
     public Moneda MonedaFacturacion { get; set; } = Moneda.CRC;
-    public decimal TipoCambioUsd { get; set; } = Reglas.ConversorMoneda.TipoCambioUsdDefecto;
+    public decimal TipoCambioUsd { get; set; } = Reglas.ConversorMoneda.TipoCambioUsdActual;
     public decimal HospedajeUsd => Reglas.ConversorMoneda.ColonesADolares(Hospedaje, TipoCambioUsd);
     public decimal ConsumosUsd => Reglas.ConversorMoneda.ColonesADolares(Consumos, TipoCambioUsd);
     public decimal PagadoUsd => Reglas.ConversorMoneda.ColonesADolares(Pagado, TipoCambioUsd);
@@ -90,8 +90,14 @@ public class TipoCambioDto
 {
     public string MonedaBase { get; set; } = "CRC";
     public string MonedaExtranjera { get; set; } = "USD";
-    public decimal TipoCambioUsd { get; set; } = Reglas.ConversorMoneda.TipoCambioUsdDefecto;
+    public decimal TipoCambioUsd { get; set; } = Reglas.ConversorMoneda.TipoCambioUsdActual;
+    public string Fuente { get; set; } = "Tipo de cambio vigente (CRC/USD)";
     public DateTime FechaConsulta { get; set; } = DateTime.Now;
+}
+
+public class ActualizarTipoCambioDto
+{
+    public decimal TipoCambioUsd { get; set; }
 }
 
 public class FacturaDto
@@ -113,7 +119,7 @@ public class FacturaDto
     public Moneda MonedaReserva { get; set; } = Moneda.CRC;
     public Moneda MonedaFacturacion { get; set; } = Moneda.CRC;
     public string SimboloMoneda { get; set; } = "₡";
-    public decimal TipoCambioUsd { get; set; } = Reglas.ConversorMoneda.TipoCambioUsdDefecto;
+    public decimal TipoCambioUsd { get; set; } = Reglas.ConversorMoneda.TipoCambioUsdActual;
     public bool ConversionAplicada { get; set; }
 
     public decimal SubtotalHospedajeFacturado { get; set; }

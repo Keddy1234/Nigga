@@ -301,6 +301,16 @@ namespace Hotel.WindowsForms
         {
             try
             {
+                var tc = await ApiClient.GetAsync<TipoCambioDto>("api/reservaciones/tipo-cambio");
+                if (tc != null && tc.TipoCambioUsd > 0)
+                    ConversorMoneda.ActualizarTipoCambio(tc.TipoCambioUsd);
+            }
+            catch
+            {
+            }
+
+            try
+            {
                 _tipos = await ApiClient.GetAsync<List<TipoHabitacion>>("api/tiposhabitacion") ?? new();
             }
             catch
@@ -578,7 +588,7 @@ namespace Hotel.WindowsForms
             decimal totalMostrar = ConversorMoneda.ConvertirDesdeColones(_ultimoTotalCotizado, moneda);
             decimal equiv = ConversorMoneda.ConvertirDesdeColones(_ultimoTotalCotizado, monedaAlterna);
             string simbolo = ConversorMoneda.Simbolo(moneda);
-            string equivTexto = $"{ConversorMoneda.Formatear(equiv, monedaAlterna)} {monedaAlterna} (TC ₡{ConversorMoneda.TipoCambioUsdDefecto:N2})";
+            string equivTexto = $"{ConversorMoneda.Formatear(equiv, monedaAlterna)} {monedaAlterna} (TC ₡{ConversorMoneda.TipoCambioUsdActual:N2})";
 
             if (rbContado.Checked)
             {

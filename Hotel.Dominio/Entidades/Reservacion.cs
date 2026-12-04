@@ -16,6 +16,7 @@ public class Reservacion
     public string? Observaciones { get; set; }
     public DateTime? FechaCheckIn { get; set; }
     public DateTime? FechaCheckOut { get; set; }
+    public DateTime FechaCreacion { get; set; } = DateTime.Now;
 
     public Cliente? Cliente { get; set; }
     public Habitacion? Habitacion { get; set; }

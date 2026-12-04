@@ -31,7 +31,7 @@ public static class CalculadoraCosto
         decimal total = subtotal + iva;
         decimal hospedajeRedondeado = Math.Round(hospedaje, 2);
         decimal anticipo = Math.Round(total * PorcentajeAnticipo, 2);
-        decimal tc = ConversorMoneda.TipoCambioUsdDefecto;
+        decimal tc = ConversorMoneda.TipoCambioUsdActual;
 
         return new CotizacionDto
         {

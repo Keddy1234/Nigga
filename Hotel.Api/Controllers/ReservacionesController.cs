@@ -1,3 +1,4 @@
+using Hotel.Api.Servicios;
 using Hotel.Dominio.DTOs;
 using Hotel.Dominio.Enums;
 using Hotel.Dominio.Interfaces;
@@ -11,10 +12,12 @@ namespace Hotel.Api.Controllers;
 public class ReservacionesController : ApiControllerBase
 {
     private readonly IReservacionServicio _servicio;
+    private readonly TipoCambioServicio _tipoCambio;
 
-    public ReservacionesController(IReservacionServicio servicio)
+    public ReservacionesController(IReservacionServicio servicio, TipoCambioServicio tipoCambio)
     {
         _servicio = servicio;
+        _tipoCambio = tipoCambio;
     }
 
     [HttpGet]
@@ -88,9 +91,15 @@ public class ReservacionesController : ApiControllerBase
     [HttpPost("{id:int}/cancelar")]
     public async Task<IActionResult> Cancelar(int id)
     {
-        if (RequerirAdmin() is { } authError) return authError;
+        if (RequerirHuespedOAdmin(out var sesion) is { } authError) return authError;
         return await EjecutarAsync(async () =>
         {
+            if (sesion != null)
+            {
+                var reserva = await _servicio.ObtenerAsync(id);
+                if (reserva.ClienteId != sesion.ClienteId)
+                    return StatusCode(403, new { mensaje = "No tiene autorización para cancelar esta reservación." });
+            }
             await _servicio.CancelarAsync(id);
             return NoContent();
         });
@@ -122,14 +131,15 @@ public class ReservacionesController : ApiControllerBase
     }
 
     [HttpGet("tipo-cambio")]
-    public IActionResult ObtenerTipoCambio()
-        => Ok(new TipoCambioDto
-        {
-            MonedaBase = "CRC",
-            MonedaExtranjera = "USD",
-            TipoCambioUsd = ConversorMoneda.TipoCambioUsdDefecto,
-            FechaConsulta = DateTime.Now
-        });
+    public async Task<IActionResult> ObtenerTipoCambio([FromQuery] bool actualizar = false)
+        => Ok(await _tipoCambio.ObtenerAsync(actualizar));
+
+    [HttpPut("tipo-cambio")]
+    public async Task<IActionResult> ActualizarTipoCambio(ActualizarTipoCambioDto dto)
+    {
+        if (RequerirAdmin() is { } authError) return authError;
+        return await EjecutarAsync(() => Task.FromResult<IActionResult>(Ok(_tipoCambio.ActualizarManual(dto.TipoCambioUsd))));
+    }
 
     [HttpGet("{id:int}/factura")]
     public async Task<IActionResult> Factura(int id, [FromQuery] Moneda? moneda)

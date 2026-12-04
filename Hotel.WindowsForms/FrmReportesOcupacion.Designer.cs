@@ -36,6 +36,8 @@ namespace Hotel.WindowsForms
             colRep4 = new DataGridViewTextBoxColumn();
             colRep5 = new DataGridViewTextBoxColumn();
             chartReporte = new Chart();
+            btnActualizar = new Button();
+            lblUltimaActualizacion = new Label();
             btnExportarExcel = new Button();
             btnExportarPdf = new Button();
             gbFiltros.SuspendLayout();
@@ -198,6 +200,29 @@ namespace Hotel.WindowsForms
             chartReporte.Size = new Size(374, 370);
             chartReporte.TabIndex = 2;
             // 
+            // btnActualizar
+            // 
+            btnActualizar.BackColor = Color.FromArgb(92, 58, 33);
+            btnActualizar.FlatAppearance.BorderColor = Color.FromArgb(196, 154, 69);
+            btnActualizar.FlatStyle = FlatStyle.Flat;
+            btnActualizar.ForeColor = Color.FromArgb(245, 232, 208);
+            btnActualizar.Location = new Point(468, 482);
+            btnActualizar.Name = "btnActualizar";
+            btnActualizar.Size = new Size(148, 32);
+            btnActualizar.TabIndex = 5;
+            btnActualizar.Text = "Actualizar Reportes";
+            btnActualizar.UseVisualStyleBackColor = false;
+            // 
+            // lblUltimaActualizacion
+            // 
+            lblUltimaActualizacion.AutoSize = true;
+            lblUltimaActualizacion.ForeColor = Color.FromArgb(88, 60, 40);
+            lblUltimaActualizacion.Location = new Point(20, 490);
+            lblUltimaActualizacion.Name = "lblUltimaActualizacion";
+            lblUltimaActualizacion.Size = new Size(195, 15);
+            lblUltimaActualizacion.TabIndex = 6;
+            lblUltimaActualizacion.Text = "Última actualización: --:--:--";
+            // 
             // btnExportarExcel
             // 
             btnExportarExcel.BackColor = Color.FromArgb(58, 102, 52);
@@ -230,6 +255,8 @@ namespace Hotel.WindowsForms
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(236, 220, 192);
             ClientSize = new Size(920, 530);
+            Controls.Add(lblUltimaActualizacion);
+            Controls.Add(btnActualizar);
             Controls.Add(btnExportarPdf);
             Controls.Add(btnExportarExcel);
             Controls.Add(chartReporte);
@@ -245,6 +272,7 @@ namespace Hotel.WindowsForms
             ((System.ComponentModel.ISupportInitialize)dgvReporte).EndInit();
             ((System.ComponentModel.ISupportInitialize)chartReporte).EndInit();
             ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion
@@ -264,6 +292,8 @@ namespace Hotel.WindowsForms
         private DataGridViewTextBoxColumn colRep4;
         private DataGridViewTextBoxColumn colRep5;
         private Chart chartReporte;
+        private Button btnActualizar;
+        private Label lblUltimaActualizacion;
         private Button btnExportarExcel;
         private Button btnExportarPdf;
     }

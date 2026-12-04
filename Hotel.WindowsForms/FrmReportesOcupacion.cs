@@ -37,6 +37,7 @@ public partial class FrmReportesOcupacion : Form
             _timerAutoRefresco.Dispose();
         };
         btnGenerar.Click += async (_, _) => await GenerarReporteAsync();
+        btnActualizar.Click += async (_, _) => await GenerarReporteAsync();
         cmbTipoReporte.SelectedIndexChanged += async (_, _) => await GenerarReporteAsync();
         dtpDesde.ValueChanged += async (_, _) => await GenerarReporteAsync();
         dtpHasta.ValueChanged += async (_, _) => await GenerarReporteAsync();
@@ -82,6 +83,9 @@ public partial class FrmReportesOcupacion : Form
                     await CargarReportePlatillosTopAsync(desdeIso, hastaIso, serie);
                     break;
             }
+
+            if (!TemaAdminRustico.EstaCerradoODispuesto(this, lblUltimaActualizacion))
+                lblUltimaActualizacion.Text = $"Última actualización: {DateTime.Now:HH:mm:ss}";
         }
         finally
         {

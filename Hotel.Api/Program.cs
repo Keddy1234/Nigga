@@ -31,6 +31,7 @@ builder.Services.AddDbContext<HotelDbContext>(o =>
     o.UseSqlServer(builder.Configuration.GetConnectionString("HotelDb")));
 
 builder.Services.AddSingleton<SeguridadApiServicio>();
+builder.Services.AddSingleton<TipoCambioServicio>();
 builder.Services.AddScoped<IUnidadTrabajo, UnidadTrabajo>();
 builder.Services.AddScoped<IClienteServicio, ClienteServicio>();
 builder.Services.AddScoped<ITipoHabitacionServicio, TipoHabitacionServicio>();
@@ -91,6 +92,10 @@ try
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<HotelDbContext>();
     db.Database.EnsureCreated();
+    db.Database.ExecuteSqlRaw("""
+        IF COL_LENGTH('Reservaciones', 'FechaCreacion') IS NULL
+            ALTER TABLE [Reservaciones] ADD [FechaCreacion] datetime2 NOT NULL CONSTRAINT DF_Reservaciones_FechaCreacion DEFAULT (GETDATE());
+        """);
 
     if (!db.TiposHabitacion.Any())
     {

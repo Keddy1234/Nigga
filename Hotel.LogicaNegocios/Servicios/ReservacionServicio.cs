@@ -12,6 +12,7 @@ namespace Hotel.LogicaNegocios.Servicios;
 public class ReservacionServicio : IReservacionServicio
 {
     private const int EstadiasParaClienteFrecuente = 3;
+    public const int DiasMaximoCancelacion = 15;
     private readonly IUnidadTrabajo _uow;
 
     public ReservacionServicio(IUnidadTrabajo uow)
@@ -82,7 +83,8 @@ public class ReservacionServicio : IReservacionServicio
                 CantidadHuespedes = dto.CantidadHuespedes,
                 Observaciones = ConversorMoneda.AdjuntarEtiquetaMoneda(SanitizarObservaciones(dto.Observaciones), dto.Moneda),
                 CostoTotal = cotizacion.Total,
-                Estado = EstadoReservacion.PendientePago
+                Estado = EstadoReservacion.PendientePago,
+                FechaCreacion = DateTime.Now
             };
 
             await _uow.Reservaciones.AgregarAsync(reservacion);
@@ -148,6 +150,8 @@ public class ReservacionServicio : IReservacionServicio
                           ?? throw new NoEncontradoException("Reservación no encontrada.");
         if (reservacion.Estado is not (EstadoReservacion.PendientePago or EstadoReservacion.Confirmada))
             throw new ReglaNegocioException($"No se puede cancelar una reservación en estado {reservacion.Estado}.");
+        if (DateTime.Now > reservacion.FechaCreacion.AddDays(DiasMaximoCancelacion))
+            throw new ReglaNegocioException($"El plazo máximo de cancelación es de {DiasMaximoCancelacion} días a partir de la fecha en que se realizó la reservación.");
 
         reservacion.Estado = EstadoReservacion.Cancelada;
         await _uow.GuardarAsync();
@@ -235,7 +239,7 @@ public class ReservacionServicio : IReservacionServicio
         var cuenta = await CalcularCuentaAsync(r);
         var monedaReserva = cuenta.MonedaReserva;
         var destino = monedaFacturacion ?? monedaReserva;
-        decimal tc = ConversorMoneda.TipoCambioUsdDefecto;
+        decimal tc = ConversorMoneda.TipoCambioUsdActual;
 
         decimal hospedajeCrc = Math.Round(cuenta.Hospedaje, 2, MidpointRounding.AwayFromZero);
         decimal subtotalCrc = Math.Round(hospedajeCrc / (1m + CalculadoraCosto.Iva), 2, MidpointRounding.AwayFromZero);
@@ -315,7 +319,7 @@ public class ReservacionServicio : IReservacionServicio
             Pagado = await _uow.Pagos.TotalPagadoAsync(r.Id),
             MonedaReserva = monedaReserva,
             MonedaFacturacion = monedaReserva,
-            TipoCambioUsd = ConversorMoneda.TipoCambioUsdDefecto
+            TipoCambioUsd = ConversorMoneda.TipoCambioUsdActual
         };
     }
 

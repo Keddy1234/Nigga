@@ -316,6 +316,33 @@
       background-color: var(--nogal-profundo);
     }
 
+    .tabla-acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-cancelar-row {
+      background-color: transparent;
+      color: var(--vino);
+      border: 1px solid var(--vino-borde);
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-cancelar-row:hover:not(:disabled) {
+      background-color: var(--vino-bg);
+    }
+
+    .plazo-vencido-nota {
+      font-size: 0.72rem;
+      color: var(--texto-suave);
+      white-space: nowrap;
+    }
+
     .link-btn {
       background: none;
       border: none;
@@ -1611,7 +1638,7 @@
           <div class="room-foot">
             <div class="room-price">
               <strong>₡45,000.00 / noche</strong>
-              <small>Equiv. $87.38 USD aprox.</small>
+              <small data-precio-crc="45000">Equiv. $101.72 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Simple">Reservar</button>
           </div>
@@ -1638,7 +1665,7 @@
           <div class="room-foot">
             <div class="room-price">
               <strong>₡90,000.00 / noche</strong>
-              <small>Equiv. $174.76 USD aprox.</small>
+              <small data-precio-crc="90000">Equiv. $203.44 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Doble Estándar">Reservar</button>
           </div>
@@ -1665,7 +1692,7 @@
           <div class="room-foot">
             <div class="room-price">
               <strong>₡135,000.00 / noche</strong>
-              <small>Equiv. $262.14 USD aprox.</small>
+              <small data-precio-crc="135000">Equiv. $305.16 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Suite Ejecutiva">Reservar</button>
           </div>
@@ -1692,7 +1719,7 @@
           <div class="room-foot">
             <div class="room-price">
               <strong>₡188,000.00 / noche</strong>
-              <small>Equiv. $365.05 USD aprox.</small>
+              <small data-precio-crc="188000">Equiv. $424.96 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Familiar">Reservar</button>
           </div>
@@ -1719,7 +1746,7 @@
           <div class="room-foot">
             <div class="room-price">
               <strong>₡260,000.00 / noche</strong>
-              <small>Equiv. $504.85 USD aprox.</small>
+              <small data-precio-crc="260000">Equiv. $587.72 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Suite Presidencial">Reservar</button>
           </div>
@@ -1800,7 +1827,7 @@
               <option value="USD">Dólares Estadounidenses ($ USD)</option>
             </select>
           </div>
-          <span id="badgeTipoCambio" class="badge-tc">Tipo de cambio: $1.00 USD = ₡515.00 CRC</span>
+          <span id="badgeTipoCambio" class="badge-tc">Tipo de cambio: $1.00 USD = ₡442.39 CRC</span>
         </div>
 
         <div class="grid-3">
@@ -2037,7 +2064,7 @@
     let tiposHabitacion = [];
     let habitacionesDisponibles = [];
     let ultimoTotalCrc = 0;
-    let tipoCambioUsd = 515.00;
+    let tipoCambioUsd = 442.39;
     let alertaTimer = null;
     let inactividadTimer = null;
     let reservasMapa = {};
@@ -2051,6 +2078,10 @@
 
     // Limpiar cualquier token huérfano al iniciar la carga de la página
     try { sessionStorage.removeItem(STORAGE_KEY_TOKEN); } catch (e) {}
+
+    document.addEventListener("DOMContentLoaded", function () {
+      cargarTipoCambio();
+    });
 
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && !document.getElementById("modalFactura").classList.contains("oculto")) {
@@ -2072,6 +2103,12 @@
     });
 
     document.getElementById("tablaMisReservas").addEventListener("click", function (e) {
+      const btnCancel = e.target.closest("button[data-cancelar-id]");
+      if (btnCancel) {
+        const idCancel = parseInt(btnCancel.dataset.cancelarId || "0", 10);
+        if (idCancel > 0) cancelarReservacionWeb(idCancel);
+        return;
+      }
       const btn = e.target.closest("button[data-reserva-id]");
       if (!btn) return;
       const id = parseInt(btn.dataset.reservaId || "0", 10);
@@ -2288,6 +2325,13 @@
     function guardarReservacionStorage(res) {
       const lista = obtenerReservacionesStorage();
       lista.unshift(res);
+      localStorage.setItem("hotel_reservaciones", JSON.stringify(lista));
+    }
+
+    function cancelarReservacionStorage(id) {
+      const lista = obtenerReservacionesStorage().map(r =>
+        Number(r.id) === Number(id) ? { ...r, estado: "Cancelada" } : r
+      );
       localStorage.setItem("hotel_reservaciones", JSON.stringify(lista));
     }
 
@@ -2670,15 +2714,28 @@
       return ((n + a) || "HR").toUpperCase();
     }
 
+    function actualizarEquivalentesGaleria() {
+      document.querySelectorAll("[data-precio-crc]").forEach(el => {
+        const crc = Number(el.dataset.precioCrc || "0");
+        if (crc > 0 && tipoCambioUsd > 0) {
+          const usd = redondear2(crc / tipoCambioUsd);
+          el.textContent = `Equiv. ${formatoDolares(usd)} USD aprox.`;
+        }
+      });
+    }
+
     async function cargarTipoCambio() {
       const res = await llamarApi("/api/reservaciones/tipo-cambio");
       if (res.apiDisponible && res.ok && res.data && res.data.tipoCambioUsd > 0) {
         tipoCambioUsd = Number(res.data.tipoCambioUsd);
       } else {
-        tipoCambioUsd = 515.00;
+        tipoCambioUsd = 442.39;
       }
-      document.getElementById("badgeTipoCambio").textContent =
-        `Tipo de cambio: $1.00 USD = ${formatoColones(tipoCambioUsd)} CRC`;
+      const badge = document.getElementById("badgeTipoCambio");
+      if (badge) {
+        badge.textContent = `Tipo de cambio: $1.00 USD = ${formatoColones(tipoCambioUsd)} CRC`;
+      }
+      actualizarEquivalentesGaleria();
     }
 
     function alternarVistasPublicas(visible) {
@@ -3027,6 +3084,8 @@
       btn.disabled = true;
       btn.textContent = "Confirmando reservación...";
 
+      let reservaCreadaId = 0;
+
       try {
         const res = await llamarApi("/api/reservaciones", {
           method: "POST",
@@ -3051,7 +3110,8 @@
             mostrarAlerta(extraerMensajeApi(res.data, "No se pudo confirmar la reservación."), true);
             return;
           }
-          mostrarAlerta(`¡Reservación confirmada en ${moneda} con código ${res.data.codigo}! Podrá consultar o convertir su factura en Colones o Dólares.`);
+          reservaCreadaId = Number(res.data.id || 0);
+          mostrarAlerta(`¡Reservación confirmada en ${moneda} con código ${res.data.codigo}! Podrá consultar, descargar o convertir su factura en Colones o Dólares.`);
         } else {
           const codigoReserva = "RES-" + Math.floor(10000 + Math.random() * 90000);
           const nuevaReserva = {
@@ -3064,6 +3124,7 @@
             habitacion: { numero: numHab, piso: 1 },
             fechaInicio: new Date(fechaInicio + "T14:00:00").toISOString(),
             fechaFin: new Date(fechaFin + "T11:00:00").toISOString(),
+            fechaCreacion: new Date().toISOString(),
             cantidadHuespedes: Math.max(1, adultos + ninos),
             estado: "Confirmada",
             moneda,
@@ -3071,6 +3132,7 @@
             observaciones: observacionesConMoneda,
             costoTotal: ultimoTotalCrc
           };
+          reservaCreadaId = nuevaReserva.id;
           guardarReservacionStorage(nuevaReserva);
           mostrarAlerta(`¡Reservación confirmada en ${moneda} con código ${codigoReserva}! Podrá consultar o convertir su factura en Colones o Dólares.`);
         }
@@ -3078,6 +3140,9 @@
         document.getElementById("txtObservaciones").value = "";
         await cargarHabitacionesYCotizar();
         await cargarMisReservaciones();
+        if (reservaCreadaId > 0) {
+          await abrirModalFactura(reservaCreadaId, moneda);
+        }
       } finally {
         btn.disabled = false;
         btn.textContent = "Confirmar Reservación";
@@ -3101,6 +3166,58 @@
         case "EnCurso": return "En Curso";
         default: return estado || "Registrada";
       }
+    }
+
+    function puedeCancelarReserva(r) {
+      if (!r || (r.estado !== "PendientePago" && r.estado !== "Confirmada")) {
+        return { visible: false, vencida: false };
+      }
+      if (!r.fechaCreacion) {
+        return { visible: true, vencida: false };
+      }
+      const creada = new Date(r.fechaCreacion);
+      if (isNaN(creada.getTime())) {
+        return { visible: true, vencida: false };
+      }
+      const limite = new Date(creada.getTime() + 15 * 24 * 60 * 60 * 1000);
+      if (Date.now() > limite.getTime()) {
+        return { visible: false, vencida: true };
+      }
+      return { visible: true, vencida: false };
+    }
+
+    async function cancelarReservacionWeb(reservaId) {
+      const r = reservasMapa[reservaId];
+      if (!r) return;
+      if (!window.confirm(`¿Desea cancelar la reservación ${r.codigo}? Esta acción solo está disponible dentro de los 15 días posteriores a su creación.`)) {
+        return;
+      }
+
+      const res = await llamarApi(`/api/reservaciones/${encodeURIComponent(reservaId)}/cancelar`, {
+        method: "POST"
+      });
+
+      if (res.apiDisponible) {
+        if (res.status === 401) {
+          await cerrarSesion("Su sesión expiró. Ingrese nuevamente para continuar.");
+          return;
+        }
+        if (!res.ok) {
+          mostrarAlerta(extraerMensajeApi(res.data, "No se pudo cancelar la reservación."), true);
+          return;
+        }
+      } else {
+        const estadoCancel = puedeCancelarReserva(r);
+        if (!estadoCancel.visible) {
+          mostrarAlerta("El plazo máximo de cancelación es de 15 días a partir de la fecha en que se realizó la reservación.", true);
+          return;
+        }
+        cancelarReservacionStorage(reservaId);
+      }
+
+      mostrarAlerta(`La reservación ${r.codigo} fue cancelada correctamente.`);
+      await cargarHabitacionesYCotizar();
+      await cargarMisReservaciones();
     }
 
     async function cargarMisReservaciones() {
@@ -3153,6 +3270,10 @@
         const monedaAlt = monedaRes === "USD" ? "CRC" : "USD";
         const montoPrincipal = formatoDesdeColones(r.costoTotal, monedaRes);
         const montoEquiv = formatoDesdeColones(r.costoTotal, monedaAlt);
+        const cancelInfo = puedeCancelarReserva(r);
+        const botonCancelar = cancelInfo.visible
+          ? `<button type="button" class="btn btn-cancelar-row" data-cancelar-id="${Number(r.id)}" title="Cancelar dentro de los 15 días desde la reserva">Cancelar</button>`
+          : (cancelInfo.vencida ? `<span class="plazo-vencido-nota">Plazo cancelación vencido (15 días)</span>` : "");
 
         tr.innerHTML = `
           <td><strong>${escaparHtml(r.codigo)}</strong></td>
@@ -3167,7 +3288,10 @@
             <span class="total-sub">Equiv: ${escaparHtml(montoEquiv)} ${escaparHtml(monedaAlt)}</span>
           </td>
           <td>
-            <button type="button" class="btn btn-factura-row" data-reserva-id="${Number(r.id)}" data-moneda="${escaparHtml(monedaRes)}">Ver Factura</button>
+            <div class="tabla-acciones">
+              <button type="button" class="btn btn-factura-row" data-reserva-id="${Number(r.id)}" data-moneda="${escaparHtml(monedaRes)}">Ver Factura</button>
+              ${botonCancelar}
+            </div>
           </td>
         `;
         tbody.appendChild(tr);
@@ -3175,7 +3299,7 @@
     }
 
     function construirFacturaOffline(r, monedaFacturacion) {
-      const tc = Number(r.tipoCambioUsd || tipoCambioUsd || 515.00);
+      const tc = Number(r.tipoCambioUsd || tipoCambioUsd || 442.39);
       const monedaReserva = detectarMonedaReserva(r);
       const hospCrc = redondear2(r.costoTotal);
       const subCrc = redondear2(hospCrc / 1.16);

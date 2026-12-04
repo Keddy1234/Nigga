@@ -90,6 +90,19 @@ namespace Hotel.WindowsForms
         {
             try
             {
+                var tc = await ApiClient.GetAsync<TipoCambioDto>("api/reservaciones/tipo-cambio");
+                if (tc != null && tc.TipoCambioUsd > 0)
+                    ConversorMoneda.ActualizarTipoCambio(tc.TipoCambioUsd);
+            }
+            catch
+            {
+            }
+
+            if (!TemaAdminRustico.EstaCerradoODispuesto(this, lblTipoCambioPago))
+                lblTipoCambioPago.Text = $"TC: ₡{ConversorMoneda.TipoCambioUsdActual:N2}";
+
+            try
+            {
                 var remotas = await ApiClient.GetAsync<List<Reservacion>>("api/reservaciones") ?? new();
                 foreach (var r in remotas)
                 {
@@ -306,7 +319,8 @@ namespace Hotel.WindowsForms
                 dgvConsumos.Rows.Add(DateTime.Today.ToString("dd/MM/yyyy"), "Pagos abonados", $"-{ConversorMoneda.Formatear(pagMostrar, moneda)}");
 
             decimal totalEquiv = ConversorMoneda.ConvertirDesdeColones(hospedajeCrc + consumosCrc, monedaAlterna);
-            string labelEquiv = monedaAlterna == Moneda.USD ? "Equivalente Total USD (TC ₡515)" : "Equivalente Total CRC (TC ₡515)";
+            decimal tcVigente = ConversorMoneda.TipoCambioUsdActual;
+            string labelEquiv = monedaAlterna == Moneda.USD ? $"Equivalente Total USD (TC ₡{tcVigente:N2})" : $"Equivalente Total CRC (TC ₡{tcVigente:N2})";
             dgvConsumos.Rows.Add(DateTime.Today.ToString("dd/MM/yyyy"), labelEquiv, ConversorMoneda.Formatear(totalEquiv, monedaAlterna));
         }
 
@@ -426,7 +440,7 @@ namespace Hotel.WindowsForms
 
         private FacturaDto ConstruirFacturaLocal(Moneda destino)
         {
-            decimal tc = ConversorMoneda.TipoCambioUsdDefecto;
+            decimal tc = ConversorMoneda.TipoCambioUsdActual;
             var monedaReserva = ConversorMoneda.DetectarMonedaDesdeObservaciones(_reservacion!.Observaciones);
 
             decimal hospCrc = Math.Round(_cuenta?.Hospedaje ?? _reservacion.CostoTotal, 2, MidpointRounding.AwayFromZero);

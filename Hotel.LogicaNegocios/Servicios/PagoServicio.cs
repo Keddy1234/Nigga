@@ -43,7 +43,7 @@ public class PagoServicio : IPagoServicio
 
             if (dto.Moneda == Moneda.USD &&
                 (dto.Monto == ConversorMoneda.ColonesADolares(saldo) ||
-                 (montoCrc > saldo && montoCrc - saldo <= ConversorMoneda.TipoCambioUsdDefecto * 0.01m)))
+                 (montoCrc > saldo && montoCrc - saldo <= ConversorMoneda.TipoCambioUsdActual * 0.01m)))
                 montoCrc = saldo;
 
             if (montoCrc > saldo)
