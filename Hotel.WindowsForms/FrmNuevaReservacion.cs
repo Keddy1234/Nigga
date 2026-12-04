@@ -128,7 +128,15 @@ namespace Hotel.WindowsForms
 
             cmbAdultos.SelectedIndexChanged += (s, e) =>
             {
-                if (!_sincronizando) ActualizarResumenPreciosYDescripcion(ObtenerTipoSeleccionadoActual());
+                if (_sincronizando) return;
+                string tipo = ObtenerTipoSeleccionadoActual();
+                int maxCap = ObtenerCapacidadMaxima(tipo);
+                int adultos = cmbAdultos.SelectedItem is int a ? Math.Clamp(a, 1, maxCap) : 1;
+                int ninosPrev = cmbNinos.SelectedItem is int n ? n : 0;
+                _sincronizando = true;
+                ReconstruirComboNinos(maxCap, adultos, ninosPrev);
+                _sincronizando = false;
+                ActualizarResumenPreciosYDescripcion(tipo);
             };
 
             cmbNinos.SelectedIndexChanged += (s, e) =>
@@ -200,38 +208,43 @@ namespace Hotel.WindowsForms
             return _tarifasPorTipo[0];
         }
 
-        private void AplicarPresetSegunTipo(string? nombreTipo, bool cambiarHuespedes)
+        private int ObtenerCapacidadMaxima(string? nombreTipo)
         {
             var info = BuscarInfoTarifa(nombreTipo);
             var tipoEntidad = _tipos.FirstOrDefault(t => t.Nombre.Equals(info.Nombre, StringComparison.OrdinalIgnoreCase));
-            int maxAdultos = Math.Max(1, tipoEntidad?.CapacidadAdultos ?? info.AdultosBase);
-            int maxNinos = Math.Max(0, tipoEntidad?.CapacidadNinos ?? info.NinosBase);
-            int maxCapacidad = Math.Max(1, maxAdultos + maxNinos);
+            int capTotal = tipoEntidad?.CapacidadTotal ?? (info.AdultosBase + info.NinosBase);
+            return Math.Max(1, capTotal);
+        }
+
+        private void ReconstruirComboNinos(int maxCapacidad, int adultos, int ninosDeseados)
+        {
+            int maxNinos = Math.Max(0, maxCapacidad - adultos);
+            cmbNinos.Items.Clear();
+            for (int i = 0; i <= maxNinos; i++) cmbNinos.Items.Add(i);
+            cmbNinos.SelectedItem = Math.Clamp(ninosDeseados, 0, maxNinos);
+        }
+
+        private void AplicarPresetSegunTipo(string? nombreTipo, bool cambiarHuespedes)
+        {
+            var info = BuscarInfoTarifa(nombreTipo);
+            int maxCapacidad = ObtenerCapacidadMaxima(info.Nombre);
             nudHuespedes.Maximum = maxCapacidad;
 
+            int adActual = cambiarHuespedes
+                ? Math.Min(2, maxCapacidad)
+                : (cmbAdultos.SelectedItem is int a ? Math.Clamp(a, 1, maxCapacidad) : Math.Min(2, maxCapacidad));
+            int niDeseado = cambiarHuespedes
+                ? 0
+                : (cmbNinos.SelectedItem is int n ? n : 0);
+
             _sincronizando = true;
-            if (cmbAdultos.Items.Count != maxAdultos)
+            if (cmbAdultos.Items.Count != maxCapacidad)
             {
                 cmbAdultos.Items.Clear();
-                for (int i = 1; i <= maxAdultos; i++) cmbAdultos.Items.Add(i);
+                for (int i = 1; i <= maxCapacidad; i++) cmbAdultos.Items.Add(i);
             }
-            if (cmbNinos.Items.Count != maxNinos + 1)
-            {
-                cmbNinos.Items.Clear();
-                for (int i = 0; i <= maxNinos; i++) cmbNinos.Items.Add(i);
-            }
-            if (cambiarHuespedes)
-            {
-                cmbAdultos.SelectedItem = Math.Min(2, maxAdultos);
-                cmbNinos.SelectedItem = 0;
-            }
-            else
-            {
-                int adActual = cmbAdultos.SelectedItem is int a ? Math.Clamp(a, 1, maxAdultos) : Math.Min(2, maxAdultos);
-                int niActual = cmbNinos.SelectedItem is int n ? Math.Clamp(n, 0, Math.Min(maxNinos, maxCapacidad - adActual)) : 0;
-                cmbAdultos.SelectedItem = adActual;
-                cmbNinos.SelectedItem = niActual;
-            }
+            cmbAdultos.SelectedItem = adActual;
+            ReconstruirComboNinos(maxCapacidad, adActual, niDeseado);
             _sincronizando = false;
 
             ActualizarResumenPreciosYDescripcion(info.Nombre);
@@ -251,28 +264,18 @@ namespace Hotel.WindowsForms
         {
             var info = BuscarInfoTarifa(nombreTipo);
             var tipoEntidad = _tipos.FirstOrDefault(t => t.Nombre.Equals(info.Nombre, StringComparison.OrdinalIgnoreCase));
-            int maxAdultos = Math.Max(1, tipoEntidad?.CapacidadAdultos ?? info.AdultosBase);
-            int maxNinos = Math.Max(0, tipoEntidad?.CapacidadNinos ?? info.NinosBase);
-            int maxCapacidad = Math.Max(1, maxAdultos + maxNinos);
+            int maxCapacidad = Math.Max(1, tipoEntidad?.CapacidadTotal ?? (info.AdultosBase + info.NinosBase));
             nudHuespedes.Maximum = maxCapacidad;
 
-            int adultos = cmbAdultos.SelectedItem is int a ? Math.Clamp(a, 1, maxAdultos) : Math.Min(2, maxAdultos);
+            int adultos = cmbAdultos.SelectedItem is int a ? Math.Clamp(a, 1, maxCapacidad) : Math.Min(2, maxCapacidad);
+            int maxNinos = Math.Max(0, maxCapacidad - adultos);
             int ninos = cmbNinos.SelectedItem is int n ? Math.Clamp(n, 0, maxNinos) : 0;
-            if (adultos + ninos > maxCapacidad)
-            {
-                ninos = Math.Max(0, maxCapacidad - adultos);
-                _sincronizando = true;
-                cmbNinos.SelectedItem = ninos;
-                _sincronizando = false;
-            }
             int totalHuespedes = Math.Clamp(adultos + ninos, 1, maxCapacidad);
             nudHuespedes.Value = Math.Clamp(totalHuespedes, (int)nudHuespedes.Minimum, (int)nudHuespedes.Maximum);
 
-            decimal totalAdultos = adultos * info.PrecioAdulto;
-            decimal totalNinos = ninos * info.PrecioNino;
             lblPreciosInfo.Text = MonedaSeleccionada() == Moneda.USD
-                ? $"Adulto: ${ConversorMoneda.ColonesADolares(info.PrecioAdulto):N2} · Niño: ${ConversorMoneda.ColonesADolares(info.PrecioNino):N2} | Máx. {maxCapacidad} pers."
-                : $"Adulto: ₡{info.PrecioAdulto:N2} · Niño: ₡{info.PrecioNino:N2} | Máx. {maxCapacidad} pers.";
+                ? $"Adulto: ${ConversorMoneda.ColonesADolares(info.PrecioAdulto):N2} · Niño: ${ConversorMoneda.ColonesADolares(info.PrecioNino):N2} | Máx. {maxCapacidad} personas"
+                : $"Adulto: ₡{info.PrecioAdulto:N2} · Niño: ₡{info.PrecioNino:N2} | Máx. {maxCapacidad} personas";
 
             txtDescripcionHabitacion.Text = !string.IsNullOrWhiteSpace(tipoEntidad?.Descripcion)
                 ? tipoEntidad.Descripcion

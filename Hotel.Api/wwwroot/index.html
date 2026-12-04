@@ -1825,14 +1825,14 @@
           </div>
           <div class="campo">
             <label for="cmbAdultos">Adultos (&ge; 12 años)</label>
-            <select id="cmbAdultos" onchange="alCambiarHuespedes()">
+            <select id="cmbAdultos" onchange="alCambiarAdultos()">
               <option value="1">1 Adulto</option>
               <option value="2">2 Adultos</option>
             </select>
           </div>
           <div class="campo">
             <label for="cmbNinos">Niños (&lt; 12 años)</label>
-            <select id="cmbNinos" onchange="alCambiarHuespedes()">
+            <select id="cmbNinos" onchange="alCambiarNinos()">
               <option value="0" selected>0 Niños</option>
             </select>
           </div>
@@ -2808,26 +2808,31 @@
       };
     }
 
-    function reconstruirCombosHuespedes(info) {
-      const cmbAd = document.getElementById("cmbAdultos");
+    function reconstruirComboNinos(info, adultos, ninosDeseados = 0) {
       const cmbNi = document.getElementById("cmbNinos");
-      cmbAd.innerHTML = "";
-      for (let i = 1; i <= info.capAdultos; i++) {
-        const opt = document.createElement("option");
-        opt.value = String(i);
-        opt.textContent = i === 1 ? "1 Adulto" : `${i} Adultos`;
-        cmbAd.appendChild(opt);
-      }
-      cmbAd.value = String(Math.min(2, info.capAdultos));
-
+      const maxNinosPermitidos = Math.max(0, info.capTotal - adultos);
       cmbNi.innerHTML = "";
-      for (let i = 0; i <= info.capNinos; i++) {
+      for (let i = 0; i <= maxNinosPermitidos; i++) {
         const opt = document.createElement("option");
         opt.value = String(i);
         opt.textContent = i === 1 ? "1 Niño" : `${i} Niños`;
         cmbNi.appendChild(opt);
       }
-      cmbNi.value = "0";
+      cmbNi.value = String(Math.max(0, Math.min(ninosDeseados, maxNinosPermitidos)));
+    }
+
+    function reconstruirCombosHuespedes(info) {
+      const cmbAd = document.getElementById("cmbAdultos");
+      cmbAd.innerHTML = "";
+      for (let i = 1; i <= info.capTotal; i++) {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = i === 1 ? "1 Adulto" : `${i} Adultos`;
+        cmbAd.appendChild(opt);
+      }
+      const adDefault = Math.min(2, info.capTotal);
+      cmbAd.value = String(adDefault);
+      reconstruirComboNinos(info, adDefault, 0);
     }
 
     function alCambiarTipoHab(recargar = true) {
@@ -2837,7 +2842,15 @@
       if (recargar) cargarHabitacionesYCotizar();
     }
 
-    function alCambiarHuespedes() {
+    function alCambiarAdultos() {
+      const info = obtenerInfoTipoActual();
+      const adultos = parseInt(document.getElementById("cmbAdultos").value || "1", 10);
+      const ninosPrev = parseInt(document.getElementById("cmbNinos").value || "0", 10);
+      reconstruirComboNinos(info, adultos, ninosPrev);
+      cargarHabitacionesYCotizar();
+    }
+
+    function alCambiarNinos() {
       const info = obtenerInfoTipoActual();
       const cmbAd = document.getElementById("cmbAdultos");
       const cmbNi = document.getElementById("cmbNinos");
@@ -2913,7 +2926,7 @@
       const monedaAlterna = moneda === "USD" ? "CRC" : "USD";
 
       document.getElementById("txtPreciosPersona").value =
-        `Adulto: ${formatoDesdeColones(info.adulto, moneda)} | Niño: ${formatoDesdeColones(info.nino, moneda)} · Máx. ${info.capTotal} pers. (${info.capAdultos} ad / ${info.capNinos} niñ)`;
+        `Adulto: ${formatoDesdeColones(info.adulto, moneda)} | Niño: ${formatoDesdeColones(info.nino, moneda)} · Máx. ${info.capTotal} personas`;
 
       const cmbHab = document.getElementById("cmbHabitacion");
       const selOpt = cmbHab.options[cmbHab.selectedIndex];

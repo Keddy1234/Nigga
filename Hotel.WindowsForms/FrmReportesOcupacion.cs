@@ -8,6 +8,9 @@ namespace Hotel.WindowsForms;
 
 public partial class FrmReportesOcupacion : Form
 {
+    private readonly System.Windows.Forms.Timer _timerAutoRefresco;
+    private bool _cargando;
+
     public FrmReportesOcupacion()
     {
         InitializeComponent();
@@ -17,48 +20,72 @@ public partial class FrmReportesOcupacion : Form
             "Ocupación, ingresos, reservaciones y desempeño del restaurante",
             TipoPaisajeAdmin.TerrazaModulos);
         dtpDesde.Value = DateTime.Today.AddDays(-7);
-        dtpHasta.Value = DateTime.Today.AddDays(7);
+        dtpHasta.Value = DateTime.Today.AddDays(30);
         if (cmbTipoReporte.Items.Count > 0) cmbTipoReporte.SelectedIndex = 0;
 
-        Load += async (_, _) => await GenerarReporteAsync();
+        _timerAutoRefresco = new System.Windows.Forms.Timer { Interval = 8000 };
+        _timerAutoRefresco.Tick += async (_, _) => await GenerarReporteAsync();
+
+        Load += async (_, _) =>
+        {
+            await GenerarReporteAsync();
+            if (!IsDisposed) _timerAutoRefresco.Start();
+        };
+        FormClosed += (_, _) =>
+        {
+            _timerAutoRefresco.Stop();
+            _timerAutoRefresco.Dispose();
+        };
         btnGenerar.Click += async (_, _) => await GenerarReporteAsync();
+        cmbTipoReporte.SelectedIndexChanged += async (_, _) => await GenerarReporteAsync();
+        dtpDesde.ValueChanged += async (_, _) => await GenerarReporteAsync();
+        dtpHasta.ValueChanged += async (_, _) => await GenerarReporteAsync();
         btnExportarExcel.Click += (_, _) => ExportarExcel();
         btnExportarPdf.Click += (_, _) => ExportarPdf();
     }
 
     private async Task GenerarReporteAsync()
     {
+        if (_cargando || TemaAdminRustico.EstaCerradoODispuesto(this, dtpDesde, dtpHasta)) return;
         if (dtpHasta.Value.Date < dtpDesde.Value.Date)
         {
             MessageBox.Show("La fecha final no puede ser menor a la fecha inicial.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
-        string tipo = cmbTipoReporte.SelectedItem?.ToString() ?? "Ocupación por período";
-        string desdeIso = dtpDesde.Value.Date.ToString("yyyy-MM-dd");
-        string hastaIso = dtpHasta.Value.Date.ToString("yyyy-MM-dd");
-
-        var serie = chartReporte.Series["Datos"];
-        serie.Points.Clear();
-        serie.IsValueShownAsLabel = true;
-
-        switch (tipo)
+        _cargando = true;
+        try
         {
-            case "Ocupación por período":
-                await CargarReporteOcupacionAsync(desdeIso, hastaIso, serie);
-                break;
-            case "Reservaciones por fecha y estado":
-                await CargarReporteReservacionesAsync(desdeIso, hastaIso, serie);
-                break;
-            case "Ingresos por hospedaje y pagos":
-                await CargarReporteIngresosAsync(desdeIso, hastaIso, serie);
-                break;
-            case "Pedidos de restaurante":
-                await CargarReportePedidosAsync(desdeIso, serie);
-                break;
-            case "Platillos más solicitados":
-                await CargarReportePlatillosTopAsync(desdeIso, hastaIso, serie);
-                break;
+            string tipo = cmbTipoReporte.SelectedItem?.ToString() ?? "Ocupación por período";
+            string desdeIso = dtpDesde.Value.Date.ToString("yyyy-MM-dd");
+            string hastaIso = dtpHasta.Value.Date.ToString("yyyy-MM-dd");
+
+            var serie = chartReporte.Series["Datos"];
+            serie.Points.Clear();
+            serie.IsValueShownAsLabel = true;
+
+            switch (tipo)
+            {
+                case "Ocupación por período":
+                    await CargarReporteOcupacionAsync(desdeIso, hastaIso, serie);
+                    break;
+                case "Reservaciones por fecha y estado":
+                    await CargarReporteReservacionesAsync(desdeIso, hastaIso, serie);
+                    break;
+                case "Ingresos por hospedaje y pagos":
+                    await CargarReporteIngresosAsync(desdeIso, hastaIso, serie);
+                    break;
+                case "Pedidos de restaurante":
+                    await CargarReportePedidosAsync(desdeIso, serie);
+                    break;
+                case "Platillos más solicitados":
+                    await CargarReportePlatillosTopAsync(desdeIso, hastaIso, serie);
+                    break;
+            }
+        }
+        finally
+        {
+            _cargando = false;
         }
     }
 

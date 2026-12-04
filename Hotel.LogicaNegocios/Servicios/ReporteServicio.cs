@@ -25,7 +25,7 @@ public class ReporteServicio : IReporteServicio
         return rango.Dias().Select(dia =>
         {
             int ocupadas = reservas
-                .Where(r => r.Estado != EstadoReservacion.PendientePago && r.FechaInicio.Date <= dia && r.FechaFin.Date > dia)
+                .Where(r => r.Estado != EstadoReservacion.Cancelada && r.FechaInicio.Date <= dia && r.FechaFin.Date > dia)
                 .Select(r => r.HabitacionId).Distinct().Count();
 
             return new OcupacionDiaDto
@@ -42,7 +42,7 @@ public class ReporteServicio : IReporteServicio
         => _uow.Reservaciones.ResumenPorMesAsync(anio);
 
     public Task<List<Reservacion>> ReservacionesAsync(DateTime desde, DateTime hasta, EstadoReservacion? estado)
-        => _uow.Reservaciones.BuscarAsync(new FiltroReservacionDto { Desde = desde, Hasta = hasta, Estado = estado });
+        => _uow.Reservaciones.BuscarAsync(new FiltroReservacionDto { Desde = desde.Date, Hasta = hasta.Date.AddDays(1), Estado = estado });
 
     public Task<List<IngresoPeriodoDto>> IngresosAsync(DateTime desde, DateTime hasta)
         => _uow.Pagos.IngresosPorPeriodoAsync(desde.Date, hasta.Date.AddDays(1));
