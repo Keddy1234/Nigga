@@ -96,11 +96,11 @@ try
     {
         var tipos = new List<TipoHabitacion>
         {
-            new() { Nombre = "Simple", Descripcion = "Habitación individual rústica con cama Queen, Wi-Fi 6 y frigobar", CapacidadAdultos = 1, CapacidadNinos = 0, PrecioBasePorNoche = 85000m },
-            new() { Nombre = "Doble Estándar", Descripcion = "Dos camas matrimoniales en madera de roble, Wi-Fi 6 y frigobar", CapacidadAdultos = 2, CapacidadNinos = 1, PrecioBasePorNoche = 145000m },
-            new() { Nombre = "Suite Ejecutiva", Descripcion = "Cama King con dosel, balcón, jacuzzi térmico y vista al mar", CapacidadAdultos = 2, CapacidadNinos = 2, PrecioBasePorNoche = 235000m },
-            new() { Nombre = "Suite Presidencial", Descripcion = "Piso alto de lujo, sala con chimenea, jacuzzi, vista al mar y frigobar", CapacidadAdultos = 4, CapacidadNinos = 2, PrecioBasePorNoche = 455000m },
-            new() { Nombre = "Familiar", Descripcion = "Dos ambientes amplios conectados, ideal para familias y grupos", CapacidadAdultos = 4, CapacidadNinos = 3, PrecioBasePorNoche = 295000m }
+            new() { Nombre = "Simple", Descripcion = "Habitación individual rústica con cama Queen, Wi-Fi 6 y frigobar", CapacidadAdultos = 2, CapacidadNinos = 0, PrecioBasePorNoche = 85000m },
+            new() { Nombre = "Doble Estándar", Descripcion = "Dos camas matrimoniales en madera de roble, Wi-Fi 6 y frigobar", CapacidadAdultos = 3, CapacidadNinos = 1, PrecioBasePorNoche = 160000m },
+            new() { Nombre = "Suite Ejecutiva", Descripcion = "Cama King con dosel, balcón, jacuzzi térmico y vista al mar", CapacidadAdultos = 2, CapacidadNinos = 2, PrecioBasePorNoche = 250000m },
+            new() { Nombre = "Suite Presidencial", Descripcion = "Piso alto de lujo, sala con chimenea, jacuzzi, vista al mar y frigobar", CapacidadAdultos = 4, CapacidadNinos = 2, PrecioBasePorNoche = 470000m },
+            new() { Nombre = "Familiar", Descripcion = "Dos ambientes amplios conectados, ideal para familias y grupos", CapacidadAdultos = 5, CapacidadNinos = 3, PrecioBasePorNoche = 324000m }
         };
         db.TiposHabitacion.AddRange(tipos);
         db.SaveChanges();
@@ -183,7 +183,7 @@ try
                 FechaFin = DateTime.Today.AddDays(3),
                 CantidadHuespedes = 2,
                 Estado = EstadoReservacion.Confirmada,
-                CostoTotal = 336400m,
+                CostoTotal = 371200m,
                 Observaciones = "Reservación inicial confirmada | Modalidad: Pago de Contado"
             });
             db.SaveChanges();
@@ -191,22 +191,31 @@ try
     }
     else
     {
-        var preciosActualizados = new Dictionary<string, (decimal Anterior, decimal Nuevo)>(StringComparer.OrdinalIgnoreCase)
+        var matrizActualizada = new Dictionary<string, (decimal[] PreciosPrevios, decimal PrecioNuevo, int AdultosNuevos, int NinosNuevos)>(StringComparer.OrdinalIgnoreCase)
         {
-            ["Simple"] = (75000m, 85000m),
-            ["Doble Estándar"] = (158000m, 145000m),
-            ["Suite Ejecutiva"] = (310000m, 235000m),
-            ["Suite Presidencial"] = (700000m, 455000m),
-            ["Familiar"] = (376000m, 295000m)
+            ["Simple"] = ([75000m, 85000m], 85000m, 2, 0),
+            ["Doble Estándar"] = ([158000m, 145000m, 160000m], 160000m, 3, 1),
+            ["Suite Ejecutiva"] = ([310000m, 235000m, 250000m], 250000m, 2, 2),
+            ["Suite Presidencial"] = ([700000m, 455000m, 470000m], 470000m, 4, 2),
+            ["Familiar"] = ([376000m, 295000m, 324000m], 324000m, 5, 3)
         };
 
         bool huboCambiosTarifas = false;
         foreach (var tipo in db.TiposHabitacion.ToList())
         {
-            if (preciosActualizados.TryGetValue(tipo.Nombre, out var regla) && tipo.PrecioBasePorNoche == regla.Anterior)
+            if (matrizActualizada.TryGetValue(tipo.Nombre, out var regla) && regla.PreciosPrevios.Contains(tipo.PrecioBasePorNoche))
             {
-                tipo.PrecioBasePorNoche = regla.Nuevo;
-                huboCambiosTarifas = true;
+                if (tipo.PrecioBasePorNoche != regla.PrecioNuevo)
+                {
+                    tipo.PrecioBasePorNoche = regla.PrecioNuevo;
+                    huboCambiosTarifas = true;
+                }
+                if (tipo.CapacidadAdultos != regla.AdultosNuevos || tipo.CapacidadNinos != regla.NinosNuevos)
+                {
+                    tipo.CapacidadAdultos = regla.AdultosNuevos;
+                    tipo.CapacidadNinos = regla.NinosNuevos;
+                    huboCambiosTarifas = true;
+                }
             }
         }
         if (huboCambiosTarifas)

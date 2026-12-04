@@ -14,11 +14,11 @@ namespace Hotel.WindowsForms.Servicios
 
         public static List<TipoHabitacion> Tipos { get; } = new()
         {
-            new() { Id = 1, Nombre = "Simple", Descripcion = "Habitación individual rústica con cama Queen, Wi-Fi 6 y frigobar", CapacidadAdultos = 1, CapacidadNinos = 0, PrecioBasePorNoche = 85000m },
-            new() { Id = 2, Nombre = "Doble Estándar", Descripcion = "Dos camas matrimoniales en madera de roble, Wi-Fi 6 y frigobar", CapacidadAdultos = 2, CapacidadNinos = 1, PrecioBasePorNoche = 145000m },
-            new() { Id = 3, Nombre = "Suite Ejecutiva", Descripcion = "Cama King con dosel, balcón, jacuzzi térmico y vista al mar", CapacidadAdultos = 2, CapacidadNinos = 2, PrecioBasePorNoche = 235000m },
-            new() { Id = 4, Nombre = "Suite Presidencial", Descripcion = "Piso alto de lujo, sala con chimenea, jacuzzi, vista al mar y frigobar", CapacidadAdultos = 4, CapacidadNinos = 2, PrecioBasePorNoche = 455000m },
-            new() { Id = 5, Nombre = "Familiar", Descripcion = "Dos ambientes amplios conectados, ideal para familias y grupos", CapacidadAdultos = 4, CapacidadNinos = 3, PrecioBasePorNoche = 295000m }
+            new() { Id = 1, Nombre = "Simple", Descripcion = "Habitación individual rústica con cama Queen, Wi-Fi 6 y frigobar", CapacidadAdultos = 2, CapacidadNinos = 0, PrecioBasePorNoche = 85000m },
+            new() { Id = 2, Nombre = "Doble Estándar", Descripcion = "Dos camas matrimoniales en madera de roble, Wi-Fi 6 y frigobar", CapacidadAdultos = 3, CapacidadNinos = 1, PrecioBasePorNoche = 160000m },
+            new() { Id = 3, Nombre = "Suite Ejecutiva", Descripcion = "Cama King con dosel, balcón, jacuzzi térmico y vista al mar", CapacidadAdultos = 2, CapacidadNinos = 2, PrecioBasePorNoche = 250000m },
+            new() { Id = 4, Nombre = "Suite Presidencial", Descripcion = "Piso alto de lujo, sala con chimenea, jacuzzi, vista al mar y frigobar", CapacidadAdultos = 4, CapacidadNinos = 2, PrecioBasePorNoche = 470000m },
+            new() { Id = 5, Nombre = "Familiar", Descripcion = "Dos ambientes amplios conectados, ideal para familias y grupos", CapacidadAdultos = 5, CapacidadNinos = 3, PrecioBasePorNoche = 324000m }
         };
 
         public static List<Habitacion> Habitaciones { get; } = CrearHabitaciones();

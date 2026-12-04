@@ -1596,7 +1596,7 @@
               <img src="/img/hab-simple.jpg" alt="Habitación Simple en madera de roble con cama Queen" loading="lazy" />
               <div class="room-badges">
                 <span class="room-badge">Estándar</span>
-                <span class="room-badge">1 Adulto</span>
+                <span class="room-badge">Máx. 2 personas</span>
               </div>
             </div>
             <div class="room-body">
@@ -1623,7 +1623,7 @@
               <img src="/img/hab-doble.jpg" alt="Habitación Doble Estándar con dos camas matrimoniales de roble" loading="lazy" />
               <div class="room-badges">
                 <span class="room-badge">Para Parejas</span>
-                <span class="room-badge">2 Adultos &middot; 1 Niño</span>
+                <span class="room-badge">Máx. 4 personas</span>
               </div>
             </div>
             <div class="room-body">
@@ -1637,8 +1637,8 @@
           </div>
           <div class="room-foot">
             <div class="room-price">
-              <strong>₡145,000.00 / noche</strong>
-              <small>Equiv. $281.55 USD aprox.</small>
+              <strong>₡160,000.00 / noche</strong>
+              <small>Equiv. $310.68 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Doble Estándar">Reservar</button>
           </div>
@@ -1650,7 +1650,7 @@
               <img src="/img/hab-ejecutiva.jpg" alt="Suite Ejecutiva con cama King con dosel y balcón con jacuzzi" loading="lazy" />
               <div class="room-badges">
                 <span class="room-badge">Confort Superior</span>
-                <span class="room-badge">2 Adultos &middot; 2 Niños</span>
+                <span class="room-badge">Máx. 4 personas</span>
               </div>
             </div>
             <div class="room-body">
@@ -1664,8 +1664,8 @@
           </div>
           <div class="room-foot">
             <div class="room-price">
-              <strong>₡235,000.00 / noche</strong>
-              <small>Equiv. $456.31 USD aprox.</small>
+              <strong>₡250,000.00 / noche</strong>
+              <small>Equiv. $485.44 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Suite Ejecutiva">Reservar</button>
           </div>
@@ -1677,7 +1677,7 @@
               <img src="/img/hab-familiar.jpg" alt="Suite Familiar con dos ambientes amplios conectados en madera de roble" loading="lazy" />
               <div class="room-badges">
                 <span class="room-badge">Para Grupos</span>
-                <span class="room-badge">4 Adultos &middot; 3 Niños</span>
+                <span class="room-badge">Máx. 8 personas</span>
               </div>
             </div>
             <div class="room-body">
@@ -1685,14 +1685,14 @@
               <p class="room-desc">Dos ambientes amplios conectados con mobiliario de roble.</p>
               <div class="room-tags">
                 <span class="room-tag">2 Ambientes</span>
-                <span class="room-tag">Hasta 7 Huéspedes</span>
+                <span class="room-tag">Hasta 8 Huéspedes</span>
               </div>
             </div>
           </div>
           <div class="room-foot">
             <div class="room-price">
-              <strong>₡295,000.00 / noche</strong>
-              <small>Equiv. $572.82 USD aprox.</small>
+              <strong>₡324,000.00 / noche</strong>
+              <small>Equiv. $629.13 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Familiar">Reservar</button>
           </div>
@@ -1704,7 +1704,7 @@
               <img src="/img/hab-presidencial.jpg" alt="Suite Presidencial con sala privada, chimenea rústica y terraza al mar" loading="lazy" />
               <div class="room-badges">
                 <span class="room-badge">Exclusiva</span>
-                <span class="room-badge">4 Adultos &middot; 2 Niños</span>
+                <span class="room-badge">Máx. 6 personas</span>
               </div>
             </div>
             <div class="room-body">
@@ -1718,8 +1718,8 @@
           </div>
           <div class="room-foot">
             <div class="room-price">
-              <strong>₡455,000.00 / noche</strong>
-              <small>Equiv. $883.50 USD aprox.</small>
+              <strong>₡470,000.00 / noche</strong>
+              <small>Equiv. $912.62 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Suite Presidencial">Reservar</button>
           </div>
@@ -1825,21 +1825,15 @@
           </div>
           <div class="campo">
             <label for="cmbAdultos">Adultos (&ge; 12 años)</label>
-            <select id="cmbAdultos" onchange="recalcularCotizacion()">
+            <select id="cmbAdultos" onchange="alCambiarHuespedes()">
               <option value="1">1 Adulto</option>
               <option value="2">2 Adultos</option>
-              <option value="3">3 Adultos</option>
-              <option value="4">4 Adultos</option>
             </select>
           </div>
           <div class="campo">
             <label for="cmbNinos">Niños (&lt; 12 años)</label>
-            <select id="cmbNinos" onchange="recalcularCotizacion()">
+            <select id="cmbNinos" onchange="alCambiarHuespedes()">
               <option value="0" selected>0 Niños</option>
-              <option value="1">1 Niño</option>
-              <option value="2">2 Niños</option>
-              <option value="3">3 Niños</option>
-              <option value="4">4 Niños</option>
             </select>
           </div>
         </div>
@@ -2009,25 +2003,25 @@
 
   <script>
     const TARIFAS_TIPO = {
-      "Simple":             { id: 1, adulto: 85000, nino: 25000, adBase: 1, niBase: 0, desc: "Habitación individual rústica con cama Queen, Wi-Fi 6 y frigobar" },
-      "Doble Estándar":     { id: 2, adulto: 60000, nino: 25000, adBase: 2, niBase: 1, desc: "Dos camas matrimoniales en madera de roble, Wi-Fi 6 y frigobar" },
-      "Suite Ejecutiva":    { id: 3, adulto: 85000, nino: 32500, adBase: 2, niBase: 2, desc: "Cama King con dosel, balcón, jacuzzi térmico y vista al mar" },
-      "Suite Presidencial": { id: 4, adulto: 95000, nino: 37500, adBase: 4, niBase: 2, desc: "Piso alto de lujo, sala con chimenea, jacuzzi, vista al mar y frigobar" },
-      "Familiar":           { id: 5, adulto: 55000, nino: 25000, adBase: 4, niBase: 3, desc: "Dos ambientes amplios conectados, ideal para familias y grupos" }
+      "Simple":             { id: 1, adulto: 42500, nino: 20000, adBase: 2, niBase: 0, maxPersonas: 2, desc: "Habitación individual rústica con cama Queen, Wi-Fi 6 y frigobar" },
+      "Doble Estándar":     { id: 2, adulto: 45000, nino: 25000, adBase: 3, niBase: 1, maxPersonas: 4, desc: "Dos camas matrimoniales en madera de roble, Wi-Fi 6 y frigobar" },
+      "Suite Ejecutiva":    { id: 3, adulto: 85000, nino: 40000, adBase: 2, niBase: 2, maxPersonas: 4, desc: "Cama King con dosel, balcón, jacuzzi térmico y vista al mar" },
+      "Suite Presidencial": { id: 4, adulto: 95000, nino: 45000, adBase: 4, niBase: 2, maxPersonas: 6, desc: "Piso alto de lujo, sala con chimenea, jacuzzi, vista al mar y frigobar" },
+      "Familiar":           { id: 5, adulto: 48000, nino: 28000, adBase: 5, niBase: 3, maxPersonas: 8, desc: "Dos ambientes amplios conectados, ideal para familias y grupos" }
     };
 
     const MOCK_HABITACIONES = [
       { id: 101, numero: "101", piso: 1, tipoHabitacionId: 1, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 85000 },
-      { id: 103, numero: "103", piso: 1, tipoHabitacionId: 2, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 145000 },
+      { id: 103, numero: "103", piso: 1, tipoHabitacionId: 2, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 160000 },
       { id: 105, numero: "105", piso: 1, tipoHabitacionId: 1, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 85000 },
-      { id: 106, numero: "106", piso: 1, tipoHabitacionId: 2, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 145000 },
-      { id: 107, numero: "107", piso: 1, tipoHabitacionId: 5, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 295000 },
-      { id: 108, numero: "108", piso: 1, tipoHabitacionId: 5, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 295000 },
-      { id: 202, numero: "202", piso: 2, tipoHabitacionId: 3, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 235000 },
-      { id: 205, numero: "205", piso: 2, tipoHabitacionId: 2, tieneVistaMar: true, tieneJacuzzi: false, precioPorNoche: 145000 },
-      { id: 206, numero: "206", piso: 2, tipoHabitacionId: 3, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 235000 },
-      { id: 401, numero: "401", piso: 4, tipoHabitacionId: 4, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 455000 },
-      { id: 402, numero: "402", piso: 4, tipoHabitacionId: 4, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 455000 }
+      { id: 106, numero: "106", piso: 1, tipoHabitacionId: 2, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 160000 },
+      { id: 107, numero: "107", piso: 1, tipoHabitacionId: 5, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 324000 },
+      { id: 108, numero: "108", piso: 1, tipoHabitacionId: 5, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 324000 },
+      { id: 202, numero: "202", piso: 2, tipoHabitacionId: 3, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 250000 },
+      { id: 205, numero: "205", piso: 2, tipoHabitacionId: 2, tieneVistaMar: true, tieneJacuzzi: false, precioPorNoche: 160000 },
+      { id: 206, numero: "206", piso: 2, tipoHabitacionId: 3, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 250000 },
+      { id: 401, numero: "401", piso: 4, tipoHabitacionId: 4, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 470000 },
+      { id: 402, numero: "402", piso: 4, tipoHabitacionId: 4, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 470000 }
     ];
 
     const ES_EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -2771,7 +2765,10 @@
           id: TARIFAS_TIPO[nombre].id,
           nombre: nombre,
           descripcion: TARIFAS_TIPO[nombre].desc,
-          precioBasePorNoche: TARIFAS_TIPO[nombre].adulto
+          capacidadAdultos: TARIFAS_TIPO[nombre].adBase,
+          capacidadNinos: TARIFAS_TIPO[nombre].niBase,
+          capacidadTotal: TARIFAS_TIPO[nombre].maxPersonas,
+          precioBasePorNoche: (TARIFAS_TIPO[nombre].adBase * TARIFAS_TIPO[nombre].adulto) + (TARIFAS_TIPO[nombre].niBase * TARIFAS_TIPO[nombre].nino)
         }));
       }
 
@@ -2795,15 +2792,62 @@
     function obtenerInfoTipoActual() {
       const cmb = document.getElementById("cmbTipoHab");
       const nombre = cmb.options[cmb.selectedIndex]?.text || "Simple";
-      return TARIFAS_TIPO[nombre] || TARIFAS_TIPO["Simple"];
+      const base = TARIFAS_TIPO[nombre] || TARIFAS_TIPO["Simple"];
+      const tipoApi = tiposHabitacion.find(t => (t.nombre || "").trim().toLowerCase() === nombre.trim().toLowerCase());
+      const capAdultos = Math.max(1, Number(tipoApi?.capacidadAdultos ?? base.adBase));
+      const capNinos = Math.max(0, Number(tipoApi?.capacidadNinos ?? base.niBase));
+      const capTotal = Math.max(1, Number(tipoApi?.capacidadTotal ?? (capAdultos + capNinos)));
+      return {
+        ...base,
+        nombre,
+        capAdultos,
+        capNinos,
+        capTotal,
+        desc: tipoApi?.descripcion || base.desc
+      };
+    }
+
+    function reconstruirCombosHuespedes(info) {
+      const cmbAd = document.getElementById("cmbAdultos");
+      const cmbNi = document.getElementById("cmbNinos");
+      cmbAd.innerHTML = "";
+      for (let i = 1; i <= info.capAdultos; i++) {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = i === 1 ? "1 Adulto" : `${i} Adultos`;
+        cmbAd.appendChild(opt);
+      }
+      cmbAd.value = String(Math.min(2, info.capAdultos));
+
+      cmbNi.innerHTML = "";
+      for (let i = 0; i <= info.capNinos; i++) {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = i === 1 ? "1 Niño" : `${i} Niños`;
+        cmbNi.appendChild(opt);
+      }
+      cmbNi.value = "0";
     }
 
     function alCambiarTipoHab(recargar = true) {
       const info = obtenerInfoTipoActual();
-      document.getElementById("cmbAdultos").value = info.adBase;
-      document.getElementById("cmbNinos").value = info.niBase;
+      reconstruirCombosHuespedes(info);
       document.getElementById("txtDescripcionHab").value = info.desc;
       if (recargar) cargarHabitacionesYCotizar();
+    }
+
+    function alCambiarHuespedes() {
+      const info = obtenerInfoTipoActual();
+      const cmbAd = document.getElementById("cmbAdultos");
+      const cmbNi = document.getElementById("cmbNinos");
+      const adultos = parseInt(cmbAd.value || "1", 10);
+      let ninos = parseInt(cmbNi.value || "0", 10);
+      if (adultos + ninos > info.capTotal) {
+        ninos = Math.max(0, info.capTotal - adultos);
+        cmbNi.value = String(ninos);
+        mostrarAlerta(`La categoría ${info.nombre} admite un máximo de ${info.capTotal} personas.`, true);
+      }
+      cargarHabitacionesYCotizar();
     }
 
     function alCambiarFechas() {
@@ -2827,8 +2871,11 @@
       if (!entrada || !salida) return;
 
       const tipoId = parseInt(document.getElementById("cmbTipoHab").value || "1", 10);
+      const adultos = parseInt(document.getElementById("cmbAdultos").value || "1", 10);
+      const ninos = parseInt(document.getElementById("cmbNinos").value || "0", 10);
+      const huespedes = Math.max(1, adultos + ninos);
 
-      const res = await llamarApi(`/api/habitaciones/disponibles?entrada=${entrada}&salida=${salida}&huespedes=1&tipoId=${tipoId}`);
+      const res = await llamarApi(`/api/habitaciones/disponibles?entrada=${entrada}&salida=${salida}&huespedes=${huespedes}&tipoId=${tipoId}`);
       if (res.apiDisponible && res.ok && Array.isArray(res.data)) {
         habitacionesDisponibles = res.data;
       } else {
@@ -2845,7 +2892,7 @@
         if (h.tieneJacuzzi) extras.push("Jacuzzi");
         const extraTexto = extras.length > 0 ? ` (${extras.join(", ")})` : "";
         opt.textContent = `Habitación ${h.numero} - Piso ${h.piso}${extraTexto}`;
-        opt.dataset.tarifa = h.precioBasePorNoche || h.precioPorNoche || 75000;
+        opt.dataset.tarifa = h.precioBasePorNoche || h.precioPorNoche || 85000;
         cmbHab.appendChild(opt);
       });
 
@@ -2865,11 +2912,11 @@
       const monedaAlterna = moneda === "USD" ? "CRC" : "USD";
 
       document.getElementById("txtPreciosPersona").value =
-        `Adulto: ${formatoDesdeColones(info.adulto, moneda)} | Niño: ${formatoDesdeColones(info.nino, moneda)} (Base: ${info.adBase} ad, ${info.niBase} niñ)`;
+        `Adulto: ${formatoDesdeColones(info.adulto, moneda)} | Niño: ${formatoDesdeColones(info.nino, moneda)} · Máx. ${info.capTotal} pers. (${info.capAdultos} ad / ${info.capNinos} niñ)`;
 
       const cmbHab = document.getElementById("cmbHabitacion");
       const selOpt = cmbHab.options[cmbHab.selectedIndex];
-      const tarifaNocheCrc = selOpt && selOpt.dataset.tarifa ? parseFloat(selOpt.dataset.tarifa) : info.adulto;
+      const tarifaNocheCrc = selOpt && selOpt.dataset.tarifa ? parseFloat(selOpt.dataset.tarifa) : (info.capAdultos * info.adulto + info.capNinos * info.nino);
 
       const f1 = new Date(document.getElementById("dtpEntrada").value);
       const f2 = new Date(document.getElementById("dtpSalida").value);
@@ -2948,6 +2995,11 @@
       const moneda = obtenerMonedaReserva();
       const adultos = parseInt(document.getElementById("cmbAdultos").value || "1", 10);
       const ninos = parseInt(document.getElementById("cmbNinos").value || "0", 10);
+      const infoCap = obtenerInfoTipoActual();
+      if (adultos + ninos > infoCap.capTotal) {
+        mostrarAlerta(`La categoría ${infoCap.nombre} admite como máximo ${infoCap.capTotal} huéspedes.`, true);
+        return;
+      }
       const plan = obtenerTextoModalidad();
       const observacionesBase = obsUsuario ? `${obsUsuario} | Modalidad: ${plan}` : `Modalidad: ${plan}`;
       const observacionesConMoneda = adjuntarEtiquetaMoneda(observacionesBase, moneda);
