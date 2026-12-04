@@ -146,6 +146,24 @@ public class ReservacionesController : ApiControllerBase
             return Ok(await _servicio.GenerarFacturaAsync(id, moneda));
         });
     }
+
+    [HttpGet("{id:int}/factura/pdf")]
+    public async Task<IActionResult> FacturaPdf(int id, [FromQuery] Moneda? moneda)
+    {
+        if (RequerirHuespedOAdmin(out var sesion) is { } authError) return authError;
+        return await EjecutarAsync(async () =>
+        {
+            if (sesion != null)
+            {
+                var reserva = await _servicio.ObtenerAsync(id);
+                if (reserva.ClienteId != sesion.ClienteId)
+                    return StatusCode(403, new { mensaje = "No tiene autorización para descargar esta factura." });
+            }
+            var factura = await _servicio.GenerarFacturaAsync(id, moneda);
+            var pdfBytes = GeneradorFacturaPdf.Generar(factura);
+            return File(pdfBytes, "application/pdf", $"Factura_{factura.CodigoReservacion}_{factura.MonedaFacturacion}.pdf");
+        });
+    }
 }
 
 [ApiController]

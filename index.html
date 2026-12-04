@@ -1610,8 +1610,8 @@
           </div>
           <div class="room-foot">
             <div class="room-price">
-              <strong>₡85,000.00 / noche</strong>
-              <small>Equiv. $165.05 USD aprox.</small>
+              <strong>₡45,000.00 / noche</strong>
+              <small>Equiv. $87.38 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Simple">Reservar</button>
           </div>
@@ -1637,8 +1637,8 @@
           </div>
           <div class="room-foot">
             <div class="room-price">
-              <strong>₡160,000.00 / noche</strong>
-              <small>Equiv. $310.68 USD aprox.</small>
+              <strong>₡90,000.00 / noche</strong>
+              <small>Equiv. $174.76 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Doble Estándar">Reservar</button>
           </div>
@@ -1664,8 +1664,8 @@
           </div>
           <div class="room-foot">
             <div class="room-price">
-              <strong>₡250,000.00 / noche</strong>
-              <small>Equiv. $485.44 USD aprox.</small>
+              <strong>₡135,000.00 / noche</strong>
+              <small>Equiv. $262.14 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Suite Ejecutiva">Reservar</button>
           </div>
@@ -1691,8 +1691,8 @@
           </div>
           <div class="room-foot">
             <div class="room-price">
-              <strong>₡324,000.00 / noche</strong>
-              <small>Equiv. $629.13 USD aprox.</small>
+              <strong>₡188,000.00 / noche</strong>
+              <small>Equiv. $365.05 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Familiar">Reservar</button>
           </div>
@@ -1718,8 +1718,8 @@
           </div>
           <div class="room-foot">
             <div class="room-price">
-              <strong>₡470,000.00 / noche</strong>
-              <small>Equiv. $912.62 USD aprox.</small>
+              <strong>₡260,000.00 / noche</strong>
+              <small>Equiv. $504.85 USD aprox.</small>
             </div>
             <button type="button" class="btn btn-verde" style="padding:8px 14px; font-size:0.80rem;" data-categoria="Suite Presidencial">Reservar</button>
           </div>
@@ -1987,6 +1987,7 @@
       </div>
 
       <div class="modal-footer">
+        <button type="button" class="btn btn-laton" onclick="descargarFacturaPdf()">Descargar Factura (.pdf)</button>
         <button type="button" class="btn btn-secundario" onclick="descargarFacturaTxt()">Descargar Factura (.txt)</button>
         <button type="button" class="btn btn-verde" onclick="window.print()">Imprimir Factura</button>
         <button type="button" class="btn" onclick="cerrarModalFactura()">Cerrar</button>
@@ -2003,25 +2004,25 @@
 
   <script>
     const TARIFAS_TIPO = {
-      "Simple":             { id: 1, adulto: 42500, nino: 20000, adBase: 2, niBase: 0, maxPersonas: 2, desc: "Habitación individual rústica con cama Queen, Wi-Fi 6 y frigobar" },
-      "Doble Estándar":     { id: 2, adulto: 45000, nino: 25000, adBase: 3, niBase: 1, maxPersonas: 4, desc: "Dos camas matrimoniales en madera de roble, Wi-Fi 6 y frigobar" },
-      "Suite Ejecutiva":    { id: 3, adulto: 85000, nino: 40000, adBase: 2, niBase: 2, maxPersonas: 4, desc: "Cama King con dosel, balcón, jacuzzi térmico y vista al mar" },
-      "Suite Presidencial": { id: 4, adulto: 95000, nino: 45000, adBase: 4, niBase: 2, maxPersonas: 6, desc: "Piso alto de lujo, sala con chimenea, jacuzzi, vista al mar y frigobar" },
-      "Familiar":           { id: 5, adulto: 48000, nino: 28000, adBase: 5, niBase: 3, maxPersonas: 8, desc: "Dos ambientes amplios conectados, ideal para familias y grupos" }
+      "Simple":             { id: 1, adulto: 22500, nino: 12000, adBase: 2, niBase: 0, maxPersonas: 2, desc: "Habitación individual rústica con cama Queen, Wi-Fi 6 y frigobar" },
+      "Doble Estándar":     { id: 2, adulto: 25000, nino: 15000, adBase: 3, niBase: 1, maxPersonas: 4, desc: "Dos camas matrimoniales en madera de roble, Wi-Fi 6 y frigobar" },
+      "Suite Ejecutiva":    { id: 3, adulto: 47500, nino: 20000, adBase: 2, niBase: 2, maxPersonas: 4, desc: "Cama King con dosel, balcón, jacuzzi térmico y vista al mar" },
+      "Suite Presidencial": { id: 4, adulto: 52500, nino: 25000, adBase: 4, niBase: 2, maxPersonas: 6, desc: "Piso alto de lujo, sala con chimenea, jacuzzi, vista al mar y frigobar" },
+      "Familiar":           { id: 5, adulto: 28000, nino: 16000, adBase: 5, niBase: 3, maxPersonas: 8, desc: "Dos ambientes amplios conectados, ideal para familias y grupos" }
     };
 
     const MOCK_HABITACIONES = [
-      { id: 101, numero: "101", piso: 1, tipoHabitacionId: 1, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 85000 },
-      { id: 103, numero: "103", piso: 1, tipoHabitacionId: 2, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 160000 },
-      { id: 105, numero: "105", piso: 1, tipoHabitacionId: 1, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 85000 },
-      { id: 106, numero: "106", piso: 1, tipoHabitacionId: 2, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 160000 },
-      { id: 107, numero: "107", piso: 1, tipoHabitacionId: 5, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 324000 },
-      { id: 108, numero: "108", piso: 1, tipoHabitacionId: 5, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 324000 },
-      { id: 202, numero: "202", piso: 2, tipoHabitacionId: 3, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 250000 },
-      { id: 205, numero: "205", piso: 2, tipoHabitacionId: 2, tieneVistaMar: true, tieneJacuzzi: false, precioPorNoche: 160000 },
-      { id: 206, numero: "206", piso: 2, tipoHabitacionId: 3, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 250000 },
-      { id: 401, numero: "401", piso: 4, tipoHabitacionId: 4, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 470000 },
-      { id: 402, numero: "402", piso: 4, tipoHabitacionId: 4, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 470000 }
+      { id: 101, numero: "101", piso: 1, tipoHabitacionId: 1, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 45000 },
+      { id: 103, numero: "103", piso: 1, tipoHabitacionId: 2, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 90000 },
+      { id: 105, numero: "105", piso: 1, tipoHabitacionId: 1, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 45000 },
+      { id: 106, numero: "106", piso: 1, tipoHabitacionId: 2, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 90000 },
+      { id: 107, numero: "107", piso: 1, tipoHabitacionId: 5, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 188000 },
+      { id: 108, numero: "108", piso: 1, tipoHabitacionId: 5, tieneVistaMar: false, tieneJacuzzi: false, precioPorNoche: 188000 },
+      { id: 202, numero: "202", piso: 2, tipoHabitacionId: 3, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 135000 },
+      { id: 205, numero: "205", piso: 2, tipoHabitacionId: 2, tieneVistaMar: true, tieneJacuzzi: false, precioPorNoche: 90000 },
+      { id: 206, numero: "206", piso: 2, tipoHabitacionId: 3, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 135000 },
+      { id: 401, numero: "401", piso: 4, tipoHabitacionId: 4, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 260000 },
+      { id: 402, numero: "402", piso: 4, tipoHabitacionId: 4, tieneVistaMar: true, tieneJacuzzi: true, precioPorNoche: 260000 }
     ];
 
     const ES_EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -2892,7 +2893,7 @@
         if (h.tieneJacuzzi) extras.push("Jacuzzi");
         const extraTexto = extras.length > 0 ? ` (${extras.join(", ")})` : "";
         opt.textContent = `Habitación ${h.numero} - Piso ${h.piso}${extraTexto}`;
-        opt.dataset.tarifa = h.precioBasePorNoche || h.precioPorNoche || 85000;
+        opt.dataset.tarifa = h.precioBasePorNoche || h.precioPorNoche || 45000;
         cmbHab.appendChild(opt);
       });
 
@@ -3351,14 +3352,174 @@
       ].filter(Boolean).join("\r\n");
 
       const blob = new Blob([lineas], { type: "text/plain;charset=utf-8" });
+      descargarBlobArchivo(blob, `Factura_${f.codigoReservacion}_${f.monedaFacturacion}.txt`);
+    }
+
+    function descargarBlobArchivo(blob, nombreArchivo) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Factura_${f.codigoReservacion}_${f.monedaFacturacion}.txt`;
+      a.download = nombreArchivo;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    }
+
+    async function descargarFacturaPdf() {
+      if (!ultimaFacturaData) return;
+      const f = ultimaFacturaData;
+      const nombreArchivo = `Factura_${f.codigoReservacion}_${f.monedaFacturacion}.pdf`;
+
+      if (facturaReservaIdActual) {
+        try {
+          const headers = {};
+          const token = obtenerTokenSesion();
+          if (token) headers["Authorization"] = `Bearer ${token}`;
+
+          const resp = await fetch(`/api/reservaciones/${encodeURIComponent(facturaReservaIdActual)}/factura/pdf?moneda=${encodeURIComponent(facturaMonedaActual)}`, { headers });
+          if (resp.status === 401) {
+            await cerrarSesion("Su sesión expiró. Ingrese nuevamente para continuar.");
+            return;
+          }
+          if (resp.status === 403) {
+            mostrarAlerta("No tiene autorización para descargar esta factura.", true);
+            return;
+          }
+          const ctype = (resp.headers.get("content-type") || "").toLowerCase();
+          if (resp.ok && ctype.includes("application/pdf")) {
+            const pdfBlob = await resp.blob();
+            descargarBlobArchivo(pdfBlob, nombreArchivo);
+            return;
+          }
+        } catch (e) {
+          // Respaldo local si la API no está disponible (modo estático)
+        }
+      }
+
+      const blobLocal = generarPdfFacturaLocal(f);
+      descargarBlobArchivo(blobLocal, nombreArchivo);
+    }
+
+    function escPdfWinAnsi(texto) {
+      const norm = String(texto || "")
+        .replace(/₡/g, "CRC ")
+        .replace(/↔/g, " <-> ")
+        .replace(/•/g, "*");
+      let out = "";
+      for (let i = 0; i < norm.length; i++) {
+        const c = norm.charCodeAt(i);
+        if (c === 92) { out += "\\\\"; continue; }
+        if (c === 40) { out += "\\("; continue; }
+        if (c === 41) { out += "\\)"; continue; }
+        if (c >= 32 && c <= 126) { out += norm[i]; continue; }
+        let code = 63;
+        if (c >= 160 && c <= 255) code = c;
+        else if (c === 8364) code = 0x80;
+        else if (c === 8211) code = 0x96;
+        else if (c === 8212) code = 0x97;
+        out += "\\" + code.toString(8).padStart(3, "0");
+      }
+      return out;
+    }
+
+    function generarPdfFacturaLocal(f) {
+      const fmtNum = n => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmtCrc = n => `CRC ${fmtNum(n)}`;
+      const fmtUsd = n => `$${fmtNum(n)} USD`;
+      const fmtFact = n => f.monedaFacturacion === "USD" ? fmtUsd(n) : fmtCrc(n);
+      const txtLine = (font, size, x, y, r, g, b, str) =>
+        `BT /${font} ${size} Tf ${r} ${g} ${b} rg ${x} ${y} Td (${escPdfWinAnsi(str)}) Tj ET`;
+
+      const lines = [
+        "0.847 0.796 0.722 RG 0.9 w",
+        "36 36 540 720 re S",
+        "0.165 0.114 0.078 rg",
+        "36 676 540 80 re f",
+        "0.725 0.553 0.231 rg",
+        "36 673 540 3 re f",
+        txtLine("F2", 18, 52, 722, 0.98, 0.96, 0.92, "POSADA DEL ROBLE - FACTURA"),
+        txtLine("F1", 10, 52, 700, 0.886, 0.761, 0.471, "Hotel Boutique · Costa Rica | Facturación Dual CRC / USD"),
+        txtLine("F2", 10, 412, 722, 0.98, 0.96, 0.92, `No. ${f.numeroFactura}`),
+        txtLine("F1", 9, 412, 704, 0.85, 0.78, 0.68, `Emisión: ${new Date(f.fechaEmision).toLocaleDateString("es-CR")}`),
+        txtLine("F1", 9, 412, 690, 0.85, 0.78, 0.68, `Moneda: ${f.monedaFacturacion}`),
+        "0.980 0.969 0.949 rg",
+        "48 544 516 114 re f",
+        "0.875 0.831 0.761 RG 0.7 w",
+        "48 544 516 114 re S",
+        txtLine("F2", 9.5, 58, 638, 0.36, 0.26, 0.18, "Reservación:"),
+        txtLine("F1", 9.5, 146, 638, 0.14, 0.11, 0.08, f.codigoReservacion),
+        txtLine("F2", 9.5, 58, 619, 0.36, 0.26, 0.18, "Huésped:"),
+        txtLine("F1", 9.5, 146, 619, 0.14, 0.11, 0.08, `${f.clienteNombre || "-"} (${f.clienteDocumento || "-"})`),
+        txtLine("F2", 9.5, 58, 600, 0.36, 0.26, 0.18, "Habitación:"),
+        txtLine("F1", 9.5, 146, 600, 0.14, 0.11, 0.08, f.habitacion || "-"),
+        txtLine("F2", 9.5, 58, 581, 0.36, 0.26, 0.18, "Estadía:"),
+        txtLine("F1", 9.5, 146, 581, 0.14, 0.11, 0.08, `${new Date(f.fechaInicio).toLocaleDateString("es-CR")} al ${new Date(f.fechaFin).toLocaleDateString("es-CR")}`),
+        txtLine("F2", 9.5, 340, 638, 0.36, 0.26, 0.18, "Moneda Reserva:"),
+        txtLine("F1", 9.5, 442, 638, 0.14, 0.11, 0.08, f.monedaReserva),
+        txtLine("F2", 9.5, 340, 619, 0.36, 0.26, 0.18, "Tipo Cambio:"),
+        txtLine("F1", 9.5, 442, 619, 0.14, 0.11, 0.08, fmtCrc(f.tipoCambioUsd)),
+        "0.165 0.114 0.078 rg",
+        "48 498 516 24 re f",
+        txtLine("F2", 10, 58, 506, 0.98, 0.96, 0.92, "Concepto Facturado"),
+        txtLine("F2", 10, 322, 506, 0.98, 0.96, 0.92, "Colones (CRC)"),
+        txtLine("F2", 10, 456, 506, 0.98, 0.96, 0.92, "Dólares (USD)")
+      ];
+
+      const filas = [
+        ["Subtotal Hospedaje", f.subtotalHospedajeCrc, f.subtotalHospedajeUsd, false],
+        ["IVA (16%)", f.ivaHospedajeCrc, f.ivaHospedajeUsd, false],
+        ["Total Hospedaje", f.hospedajeCrc, f.hospedajeUsd, true],
+        ["Consumos Restaurante", f.consumosCrc, f.consumosUsd, false],
+        ["TOTAL GENERAL", f.totalGeneralCrc, f.totalGeneralUsd, true],
+        ["Total Pagado", f.pagadoCrc, f.pagadoUsd, false],
+        ["Saldo Pendiente", f.saldoCrc, f.saldoUsd, true]
+      ];
+      let y = 498;
+      filas.forEach(([concepto, crc, usd, dest], idx) => {
+        y -= 24;
+        lines.push(dest ? "0.965 0.941 0.894 rg" : (idx % 2 === 1 ? "0.988 0.980 0.965 rg" : "1 1 1 rg"));
+        lines.push(`48 ${y} 516 24 re f`);
+        lines.push("0.875 0.831 0.761 RG 0.5 w");
+        lines.push(`48 ${y} 516 24 re S`);
+        const ft = dest ? "F2" : "F1";
+        lines.push(txtLine(ft, 10, 58, y + 8, 0.17, 0.12, 0.08, concepto));
+        lines.push(txtLine(ft, 10, 322, y + 8, 0.17, 0.12, 0.08, fmtCrc(crc)));
+        lines.push(txtLine(ft, 10, 456, y + 8, 0.17, 0.12, 0.08, fmtUsd(usd)));
+      });
+
+      lines.push("0.965 0.941 0.894 rg", "48 220 516 82 re f", "0.725 0.553 0.231 RG 1.2 w", "48 220 516 82 re S");
+      lines.push(txtLine("F2", 11, 60, 280, 0.43, 0.28, 0.16, `RESUMEN EN MONEDA FACTURADA (${f.monedaFacturacion})`));
+      lines.push(txtLine("F2", 16, 60, 256, 0.165, 0.290, 0.196, `TOTAL FACTURADO: ${fmtFact(f.totalFacturado)}`));
+      lines.push(txtLine("F1", 10, 60, 234, 0.28, 0.22, 0.17, `Saldo pendiente: ${fmtFact(f.saldoFacturado)} | Colones: ${fmtCrc(f.totalGeneralCrc)} | Dólares: ${fmtUsd(f.totalGeneralUsd)}`));
+      lines.push(txtLine("F1", 9, 48, 60, 0.45, 0.40, 0.35, "Posada del Roble — Hotel Boutique, Costa Rica | Tel. +506 2645-8000 · reservas@posadadelroble.cr"));
+
+      const stream = lines.join("\n") + "\n";
+      const objs = [
+        "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+        "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+        "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n",
+        "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n",
+        "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n",
+        `6 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}endstream\nendobj\n`
+      ];
+
+      let pdf = "%PDF-1.4\n";
+      const offsets = [0];
+      for (const obj of objs) {
+        offsets.push(pdf.length);
+        pdf += obj;
+      }
+      const xrefPos = pdf.length;
+      pdf += `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+      for (let i = 1; i < offsets.length; i++) {
+        pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+      }
+      pdf += `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`;
+
+      const bytes = new Uint8Array(pdf.length);
+      for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xFF;
+      return new Blob([bytes], { type: "application/pdf" });
     }
   </script>
 </body>

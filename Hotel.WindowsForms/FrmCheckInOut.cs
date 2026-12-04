@@ -513,10 +513,19 @@ namespace Hotel.WindowsForms
 
             using var sfd = new SaveFileDialog
             {
-                Filter = "Archivo de texto (*.txt)|*.txt",
-                FileName = $"Factura_{_reservacion.Codigo}_{monedaFactura}.txt"
+                Filter = "Documento PDF (*.pdf)|*.pdf|Archivo de texto (*.txt)|*.txt",
+                DefaultExt = "pdf",
+                AddExtension = true,
+                FileName = $"Factura_{_reservacion.Codigo}_{monedaFactura}.pdf"
             };
             if (sfd.ShowDialog(this) != DialogResult.OK) return;
+
+            if (Path.GetExtension(sfd.FileName).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+            {
+                File.WriteAllBytes(sfd.FileName, GeneradorFacturaPdf.Generar(factura));
+                MessageBox.Show($"Factura PDF emitida en {factura.MonedaFacturacion} con conversión CRC ↔ USD y guardada en:\n{sfd.FileName}", "Factura PDF emitida", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
 
             string sim = factura.SimboloMoneda;
             var sb = new StringBuilder();
