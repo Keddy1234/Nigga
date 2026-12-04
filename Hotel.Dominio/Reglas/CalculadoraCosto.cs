@@ -12,7 +12,7 @@ public static class CalculadoraCosto
     public const decimal RecargoFinDeSemana = 0.15m;
     public const decimal RecargoTemporadaAlta = 0.25m;
     public const decimal RecargoPorPersonaExtraNoche = 18000m;
-    public const int PersonasIncluidas = 2;
+    public const int PersonasIncluidas = 1;
     public const decimal DescuentoClienteFrecuente = 0.05m;
     public const decimal RecargoRoomService = 0.10m;
 
