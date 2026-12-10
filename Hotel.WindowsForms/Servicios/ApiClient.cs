@@ -73,18 +73,59 @@ namespace Hotel.WindowsForms.Servicios
 
         static ApiClient()
         {
+            var (urlBase, adminKey, timeoutSegundos) = LeerConfiguracionApi();
+
             _http = new HttpClient
             {
-                BaseAddress = new Uri("http://localhost:5158/"),
-                Timeout = TimeSpan.FromSeconds(5)
+                BaseAddress = new Uri(urlBase),
+                Timeout = TimeSpan.FromSeconds(timeoutSegundos)
             };
-            _http.DefaultRequestHeaders.Add("X-Hotel-Admin-Key", "PosadaRoble-Admin-2026-Key!");
+            _http.DefaultRequestHeaders.Add("X-Hotel-Admin-Key", adminKey);
 
             _jsonOptions = new JsonSerializerOptions
             {
                 PropertyNameCaseInsensitive = true
             };
             _jsonOptions.Converters.Add(new JsonStringEnumConverter());
+        }
+
+        private static (string Url, string AdminKey, int TimeoutSegundos) LeerConfiguracionApi()
+        {
+            string url = "http://localhost:5158/";
+            string adminKey = "PosadaRoble-Admin-2026-Key!";
+            int timeoutSegundos = 20;
+
+            try
+            {
+                string rutaConfig = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+                if (File.Exists(rutaConfig))
+                {
+                    using var doc = JsonDocument.Parse(File.ReadAllText(rutaConfig));
+                    var root = doc.RootElement;
+                    if (root.TryGetProperty("ApiBaseUrl", out var urlProp) && !string.IsNullOrWhiteSpace(urlProp.GetString()))
+                        url = urlProp.GetString()!.Trim();
+                    if (root.TryGetProperty("AdminApiKey", out var keyProp) && !string.IsNullOrWhiteSpace(keyProp.GetString()))
+                        adminKey = keyProp.GetString()!.Trim();
+                    if (root.TryGetProperty("TimeoutSegundos", out var timeoutProp) && timeoutProp.TryGetInt32(out int t) && t >= 5 && t <= 120)
+                        timeoutSegundos = t;
+                }
+            }
+            catch
+            {
+            }
+
+            string? urlEnv = Environment.GetEnvironmentVariable("HOTEL_API_URL");
+            if (!string.IsNullOrWhiteSpace(urlEnv))
+                url = urlEnv.Trim();
+
+            string? keyEnv = Environment.GetEnvironmentVariable("HOTEL_ADMIN_KEY");
+            if (!string.IsNullOrWhiteSpace(keyEnv))
+                adminKey = keyEnv.Trim();
+
+            if (!url.EndsWith('/'))
+                url += "/";
+
+            return (url, adminKey, timeoutSegundos);
         }
 
         public static async Task<T?> GetAsync<T>(string ruta)

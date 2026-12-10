@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: posada-del-roble-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__HotelDb
+        sync: false
+      - key: Seguridad__AdminApiKey
+        sync: false
+      - key: Seguridad__ClaveToken
+        sync: false

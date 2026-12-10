@@ -8,10 +8,17 @@ using Hotel.Dominio.Enums;
 using Hotel.Dominio.Excepciones;
 using Hotel.Dominio.Interfaces;
 using Hotel.LogicaNegocios.Servicios;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var portEnv = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(portEnv))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{portEnv}");
+}
 
 builder.WebHost.ConfigureKestrel(k =>
 {
@@ -28,7 +35,29 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddDbContext<HotelDbContext>(o =>
-    o.UseSqlServer(builder.Configuration.GetConnectionString("HotelDb")));
+    o.UseSqlServer(builder.Configuration.GetConnectionString("HotelDb"), sql => sql.CommandTimeout(60)));
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
+var origenesCors = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
+if (origenesCors == null || origenesCors.Length == 0)
+{
+    origenesCors = ["https://hotelroble.vercel.app", "http://localhost:5158", "https://localhost:7096"];
+}
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("PortalWeb", policy =>
+        policy.WithOrigins(origenesCors)
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .WithExposedHeaders("X-Session-Token"));
+});
 
 builder.Services.AddSingleton<SeguridadApiServicio>();
 builder.Services.AddSingleton<TipoCambioServicio>();
@@ -227,9 +256,12 @@ try
             db.SaveChanges();
     }
 }
-catch
+catch (Exception ex)
 {
+    app.Logger.LogError(ex, "Error inicializando la base de datos al arrancar.");
 }
+
+app.UseForwardedHeaders();
 
 app.Use(async (ctx, next) =>
 {
@@ -302,6 +334,20 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseCors("PortalWeb");
 app.UseRateLimiter();
+
+app.MapGet("/api/health", async (HotelDbContext db) =>
+{
+    bool dbOk = false;
+    try { dbOk = await db.Database.CanConnectAsync(); } catch { }
+    return Results.Ok(new
+    {
+        estado = dbOk ? "ok" : "degradado",
+        baseDatosConectada = dbOk,
+        fechaUtc = DateTime.UtcNow
+    });
+});
+
 app.MapControllers();
 app.Run();

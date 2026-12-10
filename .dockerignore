@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+/.git/
+/.vs/
+/Hotel.WindowsForms/
+/img/
+/docs/
+*.docx
+*.bat
+script_hotel.sql

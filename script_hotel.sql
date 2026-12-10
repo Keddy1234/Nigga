@@ -65,6 +65,7 @@ CREATE TABLE Reservaciones (
     Observaciones NVARCHAR(500) NULL,
     FechaCheckIn DATETIME2 NULL,
     FechaCheckOut DATETIME2 NULL,
+    FechaCreacion DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
     CONSTRAINT UQ_Reservaciones_Codigo UNIQUE (Codigo),
     CONSTRAINT CK_Reservaciones_Fechas CHECK (FechaFin > FechaInicio),
     CONSTRAINT CK_Reservaciones_Huespedes CHECK (CantidadHuespedes >= 1),
@@ -138,11 +139,11 @@ CREATE TABLE DetallePedidos (
 GO
 
 INSERT INTO TiposHabitacion (Nombre, Descripcion, CapacidadAdultos, CapacidadNinos, PrecioBasePorNoche) VALUES
-('Simple',             'Habitacion individual con Wi-Fi 6 y frigobar',              1, 0,  75000.00),
-('Doble Estandar',     'Dos camas matrimoniales, Wi-Fi 6 y frigobar',               2, 1, 158000.00),
-('Suite Ejecutiva',    'Cama King, sala de trabajo, jacuzzi y vista al mar',        2, 2, 310000.00),
-('Suite Presidencial', 'Piso alto, jacuzzi, vista al mar, Wi-Fi 6 y frigobar',      4, 2, 700000.00),
-('Familiar',           'Dos ambientes amplios, frigobar y Wi-Fi 6',                 4, 3, 376000.00);
+(N'Simple',             N'Habitación individual rústica con cama Queen, Wi-Fi 6 y frigobar',          2, 0,  45000.00),
+(N'Doble Estándar',     N'Dos camas matrimoniales en madera de roble, Wi-Fi 6 y frigobar',          3, 1,  90000.00),
+(N'Suite Ejecutiva',    N'Cama King con dosel, balcón, jacuzzi térmico y vista al mar',             2, 2, 135000.00),
+(N'Suite Presidencial', N'Piso alto de lujo, sala con chimenea, jacuzzi, vista al mar y frigobar',  4, 2, 260000.00),
+(N'Familiar',           N'Dos ambientes amplios conectados, ideal para familias y grupos',          5, 3, 188000.00);
 
 INSERT INTO Habitaciones (Numero, Piso, TipoHabitacionId, EstadoOperativo, TieneJacuzzi, TieneVistaMar) VALUES
 ('101', 1, 1, 'Disponible',      0, 0),
@@ -173,64 +174,64 @@ INSERT INTO Habitaciones (Numero, Piso, TipoHabitacionId, EstadoOperativo, Tiene
 ('404', 4, 5, 'Disponible',      1, 1);
 
 INSERT INTO Clientes (TipoDocumento, NumeroDocumento, Nombres, Apellidos, Email, Telefono) VALUES
-('Cedula',    '101110111', 'Carlos',  'Mendoza Delgado', 'carlos.mendoza@correo.com', '88881111'),
-('Pasaporte', '202220222', 'Ana',     'Salazar Ruiz',    'ana.salazar@correo.com',    '88882222'),
-('DNI',       '402220333', 'Roberto', 'Gomez Solano',    'roberto.gomez@correo.com',  '88883333');
+('Cedula',    '101110111', N'Carlos',  N'Mendoza Delgado', 'carlos@correo.com',  '88881111'),
+('Pasaporte', '202220222', N'Ana',     N'Salazar Ruiz',    'ana@correo.com',     '88882222'),
+('DNI',       '402220333', N'Roberto', N'Gómez Solano',    'roberto@correo.com', '88883333');
 
 INSERT INTO CategoriasPlatillo (Nombre, Descripcion, Activo) VALUES
-('Desayuno', 'Platillos matutinos de la posada',              1),
-('Almuerzo', 'Cortes y especialidades al fogon',              1),
-('Cena',     'Cenas calientes y platos de autor',             1),
-('Bebidas',  'Refrescos, cafe, vinos y bebidas artesanales',  1),
-('Postres',  'Reposteria tradicional del horno de lena',      1);
+(N'Desayuno', N'Platillos matutinos de la posada',              1),
+(N'Almuerzo', N'Cortes y especialidades al fogón',              1),
+(N'Cena',     N'Cenas calientes y platos de autor',             1),
+(N'Bebidas',  N'Refrescos, café, vinos y bebidas artesanales',  1),
+(N'Postres',  N'Repostería tradicional del horno de leña',      1);
 
 INSERT INTO Platillos (CategoriaId, Nombre, Descripcion, Precio, TiempoPreparacionMinutos, Disponible) VALUES
-(1, 'Desayuno del Viajero',       'Huevos de granja, pan artesanal y cafe de altura', 12500.00, 15, 1),
-(1, 'Omelette Rustico',           'Omelette con queso maduro, hongos y espinaca',     10800.00, 12, 1),
-(1, 'Gallo Pinto Tradicional',    'Gallo pinto con huevo, natilla, platano y queso',   8500.00, 10, 1),
-(1, 'Pancakes de la Abuela',      'Torre de pancakes con miel de abeja y frutos',      7900.00, 12, 1),
-(2, 'Asado del Roble',            'Lomito a las brasas con papas rusticas',           26500.00, 25, 1),
-(2, 'Filete de Corvina al Ajillo','Corvina fresca en mantequilla de ajo',             21000.00, 20, 1),
-(2, 'Casado de la Posada',        'Arroz, frijoles, ensalada, maduro y carne',        11500.00, 15, 1),
-(2, 'Pollo a la Lena',            'Medio pollo ahumado en horno de lena',             15800.00, 25, 1),
-(3, 'Crema de Hongos Silvestres', 'Sopa cremosa con pan de ajo tostado',              11800.00, 15, 1),
-(3, 'Fetuccini del Bosque',       'Fetuccini Alfredo con pollo a la lena',            16500.00, 18, 1),
-(3, 'Costillas BBQ Ahumadas',     'Costillas de cerdo glaseadas con salsa de la casa',24500.00, 30, 1),
-(3, 'Salmon a la Mantequilla',    'Salmon con mantequilla de hierbas y vegetales',    28900.00, 22, 1),
-(4, 'Agua Pura de Manantial',     'Vaso o jarra de agua fresca purificada (Gratis)',     0.00,  1, 1),
-(4, 'Agua con Gas y Limon',       'Agua mineralizada refrescante (Gratis)',              0.00,  2, 1),
-(4, 'Fresco Natural de Cas',      'Fruta fresca natural recien batida',               3500.00,  5, 1),
-(4, 'Fresco Natural de Maracuya', 'Maracuya natural ligeramente endulzado',           3500.00,  5, 1),
-(4, 'Limonada con Hierbabuena',   'Natural recien preparada',                         4500.00,  5, 1),
-(4, 'Te Frio Artesanal',          'Te negro con limon y miel',                        3200.00,  5, 1),
-(4, 'Gaseosa',                    'Lata de 355 ml',                                   2800.00,  2, 1),
-(4, 'Cafe de Altura',             'Cafe chorreado de la casa',                        2500.00,  5, 1),
-(4, 'Sidra Especiada Caliente',   'Manzana artesanal con canela y clavo',             6500.00,  5, 1),
-(4, 'Coctel Pina Colada Tropical','Ron blanco, crema de coco y jugo de pina',         7500.00,  6, 1),
-(4, 'Coctel Mojito de la Posada', 'Ron, hierbabuena fresca, limon y soda',            7200.00,  6, 1),
-(4, 'Coctel Margarita Artesanal', 'Tequila reposado, triple sec y limon',             7800.00,  6, 1),
-(4, 'Coctel Sangria Frutos Rojos','Vino tinto macerado con frutas tropicales',        6900.00,  5, 1),
-(4, 'Coctel Gin Tonic Botanico',  'Ginebra premium con agua tonica y pepino',         8200.00,  5, 1),
-(4, 'Cerveza Artesanal',          'Botella de cerveza local',                         4800.00,  2, 1),
-(4, 'Copa de Vino Tinto',         'Seleccion de la cava',                             9500.00,  2, 1),
-(5, 'Tarta Rustica de Manzana',   'Horneada con miel y canela',                        8900.00, 12, 1),
-(5, 'Tres Leches de la Casa',     'Porcion casera con canela',                         7500.00,  5, 1),
-(5, 'Volcan de Chocolate',        'Con helado de vainilla',                            8200.00, 15, 1);
+(1, N'Desayuno del Viajero',        N'Huevos de granja, pan artesanal y café de altura', 12500.00, 15, 1),
+(1, N'Omelette Rústico',            N'Omelette con queso maduro, hongos y espinaca',     10800.00, 12, 1),
+(1, N'Gallo Pinto Tradicional',     N'Gallo pinto con huevo, natilla, plátano y queso',   8500.00, 10, 1),
+(1, N'Pancakes de la Abuela',       N'Torre de pancakes con miel de abeja y frutos',      7900.00, 12, 1),
+(2, N'Asado del Roble',             N'Lomito a las brasas con papas rústicas',           26500.00, 25, 1),
+(2, N'Filete de Corvina al Ajillo', N'Corvina fresca en mantequilla de ajo',             21000.00, 20, 1),
+(2, N'Casado de la Posada',         N'Arroz, frijoles, ensalada, maduro y carne',        11500.00, 15, 1),
+(2, N'Pollo a la Leña',             N'Medio pollo ahumado en horno de leña',             15800.00, 25, 1),
+(3, N'Crema de Hongos Silvestres',  N'Sopa cremosa con pan de ajo tostado',              11800.00, 15, 1),
+(3, N'Fetuccini del Bosque',        N'Fetuccini Alfredo con pollo a la leña',            16500.00, 18, 1),
+(3, N'Costillas BBQ Ahumadas',      N'Costillas de cerdo glaseadas con salsa de la casa',24500.00, 30, 1),
+(3, N'Salmón a la Mantequilla',     N'Salmón con mantequilla de hierbas y vegetales',    28900.00, 22, 1),
+(4, N'Agua Pura de Manantial',      N'Vaso o jarra de agua fresca purificada (Gratis)',     0.00,  1, 1),
+(4, N'Agua con Gas y Limón',        N'Agua mineralizada refrescante (Gratis)',              0.00,  2, 1),
+(4, N'Fresco Natural de Cas',       N'Fruta fresca natural recién batida',                3500.00,  5, 1),
+(4, N'Fresco Natural de Maracuyá',  N'Maracuyá natural ligeramente endulzado',            3500.00,  5, 1),
+(4, N'Limonada con Hierbabuena',    N'Natural recién preparada',                          4500.00,  5, 1),
+(4, N'Té Frío Artesanal',           N'Té negro con limón y miel',                         3200.00,  5, 1),
+(4, N'Gaseosa',                     N'Lata de 355 ml',                                    2800.00,  2, 1),
+(4, N'Café de Altura',              N'Café chorreado de la casa',                         2500.00,  5, 1),
+(4, N'Sidra Especiada Caliente',    N'Manzana artesanal con canela y clavo',              6500.00,  5, 1),
+(4, N'Cóctel Piña Colada Tropical', N'Ron blanco, crema de coco y jugo de piña',          7500.00,  6, 1),
+(4, N'Cóctel Mojito de la Posada',  N'Ron, hierbabuena fresca, limón y soda',             7200.00,  6, 1),
+(4, N'Cóctel Margarita Artesanal',  N'Tequila reposado, triple sec y limón',              7800.00,  6, 1),
+(4, N'Cóctel Sangría Frutos Rojos', N'Vino tinto macerado con frutas tropicales',         6900.00,  5, 1),
+(4, N'Cóctel Gin Tonic Botánico',   N'Ginebra premium con agua tónica y pepino',          8200.00,  5, 1),
+(4, N'Cerveza Artesanal',           N'Botella de cerveza local',                          4800.00,  2, 1),
+(4, N'Copa de Vino Tinto',          N'Selección de la cava',                              9500.00,  2, 1),
+(5, N'Tarta Rústica de Manzana',    N'Horneada con miel y canela',                         8900.00, 12, 1),
+(5, N'Tres Leches de la Casa',      N'Porción casera con canela',                          7500.00,  5, 1),
+(5, N'Volcán de Chocolate',         N'Con helado de vainilla',                             8200.00, 15, 1);
 
-INSERT INTO Reservaciones (Codigo, ClienteId, HabitacionId, FechaInicio, FechaFin, Estado, CostoTotal, CantidadHuespedes, Observaciones, FechaCheckIn) VALUES
-('RES-2026-0001', 1, 2, DATEADD(DAY, -1, CAST(GETDATE() AS DATE)), DATEADD(DAY, 2, CAST(GETDATE() AS DATE)), 'EnCurso',    261000.00, 1, 'Piso bajo', SYSDATETIME()),
-('RES-2026-0002', 2, 5, DATEADD(DAY,  1, CAST(GETDATE() AS DATE)), DATEADD(DAY, 4, CAST(GETDATE() AS DATE)), 'Confirmada', 549840.00, 2, 'Vista al mar', NULL),
-('RES-2026-0003', 3, 7, DATEADD(DAY, -2, CAST(GETDATE() AS DATE)), DATEADD(DAY, 1, CAST(GETDATE() AS DATE)), 'EnCurso',   1308480.00, 4, NULL, DATEADD(DAY, -2, SYSDATETIME()));
+INSERT INTO Reservaciones (Codigo, ClienteId, HabitacionId, FechaInicio, FechaFin, Estado, CostoTotal, CantidadHuespedes, Observaciones, FechaCheckIn, FechaCreacion) VALUES
+('RES-2026-0001', 1,  2, DATEADD(DAY, -1, CAST(GETDATE() AS DATE)), DATEADD(DAY, 2, CAST(GETDATE() AS DATE)), 'EnCurso',    156600.00, 1, N'Piso bajo | Moneda: CRC',       SYSDATETIME(),                  DATEADD(DAY, -3, SYSDATETIME())),
+('RES-2026-0002', 2,  9, DATEADD(DAY,  1, CAST(GETDATE() AS DATE)), DATEADD(DAY, 4, CAST(GETDATE() AS DATE)), 'Confirmada', 375840.00, 2, N'Vista al mar | Moneda: CRC',    NULL,                           SYSDATETIME()),
+('RES-2026-0003', 3, 11, DATEADD(DAY, -2, CAST(GETDATE() AS DATE)), DATEADD(DAY, 1, CAST(GETDATE() AS DATE)), 'EnCurso',    842160.00, 4, N'Grupo familiar | Moneda: CRC',  DATEADD(DAY, -2, SYSDATETIME()),DATEADD(DAY, -5, SYSDATETIME()));
 
 INSERT INTO Pagos (ReservacionId, Monto, MetodoPago, ReferenciaTransaccion) VALUES
-(1, 150000.00, 'Efectivo', NULL),
-(2, 200000.00, 'Tarjeta', 'AUT-44821'),
-(3, 600000.00, 'Transferencia', 'TRF-99201');
+(1, 100000.00, 'Efectivo', NULL),
+(2, 150000.00, 'Tarjeta', 'AUT-44821'),
+(3, 400000.00, 'Transferencia', 'TRF-99201');
 
 INSERT INTO PedidosRestaurante (ReservacionId, EstadoPedido, Total, EsRoomService, Instrucciones) VALUES
-(1, 'Entregado', 34100.00, 1, 'Sin cebolla');
+(1, 'Entregado', 34100.00, 1, N'Sin cebolla');
 
 INSERT INTO DetallePedidos (PedidoId, PlatilloId, Cantidad, PrecioUnitario, Subtotal) VALUES
-(1, 3, 1, 26500.00, 26500.00),
-(1, 8, 1,  4500.00,  4500.00);
+(1,  5, 1, 26500.00, 26500.00),
+(1, 17, 1,  4500.00,  4500.00);
 GO

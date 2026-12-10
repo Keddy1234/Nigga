@@ -20,6 +20,9 @@
   <ItemGroup>
     <None Remove="Recursos\*.jpg" />
     <EmbeddedResource Include="Recursos\*.jpg" />
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>
