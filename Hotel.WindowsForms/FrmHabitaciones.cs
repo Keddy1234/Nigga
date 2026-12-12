@@ -9,6 +9,8 @@ namespace Hotel.WindowsForms
         private int? _idSeleccionado;
         private List<TipoHabitacion> _tipos = new();
         private List<Habitacion> _habitaciones = new();
+        private List<Reservacion> _reservaciones = new();
+        private readonly ToolTip _tipMapa = new();
 
         public FrmHabitaciones()
         {
@@ -45,11 +47,14 @@ namespace Hotel.WindowsForms
 
             Load += async (s, e) => await CargarTodoAsync();
             btnConsultarMapa.Click += async (s, e) => await RenderizarMapaAsync();
+            dtpDesde.ValueChanged += async (s, e) => await RenderizarMapaAsync();
+            dtpHasta.ValueChanged += async (s, e) => await RenderizarMapaAsync();
             btnNuevo.Click += (s, e) => Limpiar();
             btnGuardar.Click += async (s, e) => await GuardarAsync();
             btnModificar.Click += async (s, e) => await ModificarAsync();
             btnDesactivar.Click += async (s, e) => await DesactivarAsync();
             dgvHabitaciones.SelectionChanged += (s, e) => SeleccionarFila();
+            FormClosed += (_, _) => _tipMapa.Dispose();
         }
 
         private async Task CargarTodoAsync()
@@ -58,11 +63,13 @@ namespace Hotel.WindowsForms
             {
                 _tipos = await ApiClient.GetAsync<List<TipoHabitacion>>("api/tiposhabitacion") ?? new();
                 _habitaciones = await ApiClient.GetAsync<List<Habitacion>>("api/habitaciones") ?? new();
+                _reservaciones = await ApiClient.GetAsync<List<Reservacion>>("api/reservaciones") ?? new();
             }
             catch
             {
                 _tipos = CatalogoLocal.Tipos;
                 _habitaciones = CatalogoLocal.Habitaciones;
+                _reservaciones = ApiClient.ReservacionesLocales;
             }
 
             if (TemaAdminRustico.EstaCerradoODispuesto(this, cmbTipo, dgvHabitaciones, flpMapa)) return;
@@ -77,16 +84,85 @@ namespace Hotel.WindowsForms
             await RenderizarMapaAsync();
         }
 
+        /// <summary>
+        /// Calcula el estado efectivo de una habitación dentro del rango [desde, hasta) para la matriz visual.
+        /// </summary>
+        public static EstadoHabitacion CalcularEstadoEnRango(
+            Habitacion hab,
+            IEnumerable<Reservacion> reservaciones,
+            DateTime desde,
+            DateTime hasta,
+            out Reservacion? reservaSolapada)
+        {
+            reservaSolapada = null;
+            if (hab.FueraDeServicio)
+                return hab.EstadoOperativo;
+
+            DateTime ini = desde.Date;
+            DateTime fin = hasta.Date > ini ? hasta.Date : ini.AddDays(1);
+
+            var activas = reservaciones
+                .Where(r => r.HabitacionId == hab.Id
+                         && r.Estado is EstadoReservacion.PendientePago or EstadoReservacion.Confirmada or EstadoReservacion.EnCurso
+                         && ini < r.FechaFin.Date
+                         && fin > r.FechaInicio.Date)
+                .OrderByDescending(r => r.Estado == EstadoReservacion.EnCurso ? 1 : 0)
+                .ThenBy(r => r.FechaInicio)
+                .ToList();
+
+            reservaSolapada = activas.FirstOrDefault();
+            if (reservaSolapada != null)
+            {
+                return reservaSolapada.Estado == EstadoReservacion.EnCurso
+                    ? EstadoHabitacion.Ocupada
+                    : EstadoHabitacion.Reservada;
+            }
+
+            if (hab.EstadoOperativo == EstadoHabitacion.EnLimpieza && ini <= DateTime.Today)
+                return EstadoHabitacion.EnLimpieza;
+
+            return EstadoHabitacion.Disponible;
+        }
+
         private async Task RenderizarMapaAsync()
         {
+            if (TemaAdminRustico.EstaCerradoODispuesto(this, flpMapa, dtpDesde, dtpHasta)) return;
+
+            DateTime desde = dtpDesde.Value.Date;
+            DateTime hasta = dtpHasta.Value.Date;
+            if (hasta <= desde)
+            {
+                hasta = desde.AddDays(1);
+                dtpHasta.Value = hasta;
+            }
+
+            try
+            {
+                _reservaciones = await ApiClient.GetAsync<List<Reservacion>>(
+                    $"api/reservaciones?Desde={desde:yyyy-MM-dd}&Hasta={hasta:yyyy-MM-dd}") ?? _reservaciones;
+            }
+            catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException)
+            {
+                _reservaciones = ApiClient.ReservacionesLocales;
+            }
+            catch
+            {
+            }
+
             if (TemaAdminRustico.EstaCerradoODispuesto(this, flpMapa)) return;
 
+            flpMapa.SuspendLayout();
             flpMapa.Controls.Clear();
             foreach (var h in _habitaciones.OrderBy(x => x.Piso).ThenBy(x => x.Numero))
             {
                 string nombreTipo = h.TipoHabitacion?.Nombre
                     ?? _tipos.FirstOrDefault(t => t.Id == h.TipoHabitacionId)?.Nombre
                     ?? "";
+
+                var estadoRango = CalcularEstadoEnRango(h, _reservaciones, desde, hasta, out var resSolapada);
+                string detalleLinea = resSolapada != null
+                    ? $"[{estadoRango} {resSolapada.FechaInicio:dd/MM}-{resSolapada.FechaFin:dd/MM}]"
+                    : $"[{estadoRango}]";
 
                 var btn = new Button
                 {
@@ -95,9 +171,9 @@ namespace Hotel.WindowsForms
                     Margin = new Padding(8),
                     FlatStyle = FlatStyle.Flat,
                     ForeColor = Color.FromArgb(245, 232, 208),
-                    BackColor = ObtenerColorEstado(h.EstadoOperativo),
-                    Font = new Font("Georgia", 9F, FontStyle.Bold),
-                    Text = $"Hab. {h.Numero} (Piso {h.Piso})\n{nombreTipo}\n[{h.EstadoOperativo}]",
+                    BackColor = ObtenerColorEstado(estadoRango),
+                    Font = new Font("Georgia", 8.5F, FontStyle.Bold),
+                    Text = $"Hab. {h.Numero} (Piso {h.Piso})\n{nombreTipo}\n{detalleLinea}",
                     Tag = h
                 };
                 btn.FlatAppearance.BorderColor = Color.FromArgb(46, 31, 20);
@@ -106,9 +182,22 @@ namespace Hotel.WindowsForms
                     tabHabitaciones.SelectedTab = tabMantenimiento;
                     CargarEnFormulario(h);
                 };
+
+                var sbDias = new System.Text.StringBuilder();
+                sbDias.AppendLine($"Hab. {h.Numero} — {nombreTipo} ({desde:dd/MM} al {hasta:dd/MM})");
+                int diasMostrar = Math.Min(10, Math.Max(1, (hasta - desde).Days));
+                for (int d = 0; d < diasMostrar; d++)
+                {
+                    var dia = desde.AddDays(d);
+                    var estDia = CalcularEstadoEnRango(h, _reservaciones, dia, dia.AddDays(1), out var rDia);
+                    string infoDia = rDia != null ? $"{estDia} ({rDia.Codigo})" : estDia.ToString();
+                    sbDias.AppendLine($"• {dia:dd/MM/yyyy}: {infoDia}");
+                }
+                _tipMapa.SetToolTip(btn, sbDias.ToString().TrimEnd());
+
                 flpMapa.Controls.Add(btn);
             }
-            await Task.CompletedTask;
+            flpMapa.ResumeLayout(true);
         }
 
         private static Color ObtenerColorEstado(EstadoHabitacion estado) => estado switch
@@ -212,14 +301,18 @@ namespace Hotel.WindowsForms
                 Limpiar();
                 MessageBox.Show("Habitación registrada.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-            catch
+            catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException)
             {
                 hab.Id = _habitaciones.Count > 0 ? _habitaciones.Max(x => x.Id) + 1 : 1;
                 _habitaciones.Add(hab);
                 RefrescarTabla();
                 await RenderizarMapaAsync();
                 Limpiar();
-                MessageBox.Show("Habitación registrada correctamente.", "Posada del Roble", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Habitación registrada correctamente (modo local).", "Posada del Roble", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "No se pudo registrar la habitación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -238,13 +331,17 @@ namespace Hotel.WindowsForms
                 await CargarTodoAsync();
                 MessageBox.Show("Habitación actualizada.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-            catch
+            catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException)
             {
                 var idx = _habitaciones.FindIndex(x => x.Id == _idSeleccionado);
                 if (idx >= 0) _habitaciones[idx] = hab;
                 RefrescarTabla();
                 await RenderizarMapaAsync();
-                MessageBox.Show("Habitación actualizada.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Habitación actualizada (modo local).", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "No se pudo actualizar la habitación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -261,12 +358,17 @@ namespace Hotel.WindowsForms
                 await ApiClient.DeleteAsync($"api/habitaciones/{_idSeleccionado}");
                 await CargarTodoAsync();
             }
-            catch
+            catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException)
             {
                 var hab = _habitaciones.FirstOrDefault(x => x.Id == _idSeleccionado);
                 if (hab != null) hab.EstadoOperativo = EstadoHabitacion.Bloqueada;
                 RefrescarTabla();
                 await RenderizarMapaAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "No se pudo desactivar la habitación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
             MessageBox.Show("Habitación marcada como Bloqueada.", "Estado actualizado", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }

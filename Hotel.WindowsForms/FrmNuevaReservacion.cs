@@ -534,7 +534,7 @@ namespace Hotel.WindowsForms
             if (TemaAdminRustico.EstaCerradoODispuesto(this, lblNoches, lblTotal, lblDetallePlanPago))
                 return;
 
-            _ultimaCotizacion = cot ?? CalculadoraCosto.Calcular(new RangoFechas(entrada, salida), tarifaSegunPersonas, huespedes, false, MonedaSeleccionada());
+            _ultimaCotizacion = cot ?? CalculadoraCosto.Calcular(new RangoFechas(entrada, salida), hab.PrecioBasePorNoche, huespedes, false, MonedaSeleccionada());
             _ultimoTotalCotizado = _ultimaCotizacion.Total;
             RenderizarCotizacion();
         }
@@ -696,15 +696,11 @@ namespace Hotel.WindowsForms
                     MessageBoxIcon.Information);
                 Close();
             }
-            catch
+            catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException)
             {
                 string codigoLocal = $"RES-{entrada.Year}-{Random.Shared.Next(100, 999):D4}";
-                int adultos = cmbAdultos.SelectedItem is int a ? a : 1;
-                int ninos = cmbNinos.SelectedItem is int n ? n : 0;
-                int huespedes = Math.Max(1, adultos + ninos);
-                var info = BuscarInfoTarifa(hab.Tipo);
-                decimal tarifaSegunPersonas = (adultos * info.PrecioAdulto) + (ninos * info.PrecioNino);
-                var cot = CalculadoraCosto.Calcular(new RangoFechas(entrada, salida), tarifaSegunPersonas, huespedes, false, monedaElegida);
+                int huespedes = ObtenerCantidadHuespedes();
+                var cot = CalculadoraCosto.Calcular(new RangoFechas(entrada, salida), hab.PrecioBasePorNoche, huespedes, false, monedaElegida);
 
                 Enum.TryParse<TipoDocumento>(cmbTipoDocumento.SelectedItem?.ToString(), out var tipoDoc);
                 var nuevoCliente = new Cliente
@@ -744,6 +740,10 @@ namespace Hotel.WindowsForms
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
                 Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "No se pudo confirmar la reservación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
     }
