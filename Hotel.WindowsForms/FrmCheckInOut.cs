@@ -15,6 +15,7 @@ namespace Hotel.WindowsForms
         private List<Reservacion> _listaPendientes = new();
         private bool _cargandoCombo;
         private bool _sincronizandoMoneda;
+        private int? _ultimoReservacionIdMostrada;
 
         private sealed class OpcionReservaCheckIn
         {
@@ -328,15 +329,48 @@ namespace Hotel.WindowsForms
             return $"{baseHab}01";
         }
 
+        /// <summary>
+        /// Extrae la lista de acompañantes guardada en las observaciones de la reservación.
+        /// </summary>
+        public static string ObtenerAcompanantesRegistrados(Reservacion reservacion)
+        {
+            if (string.IsNullOrWhiteSpace(reservacion.Observaciones))
+                return string.Empty;
+
+            var match = Regex.Match(reservacion.Observaciones, @"Acompañantes:\s*([^|]*)");
+            return match.Success ? match.Groups[1].Value.Trim() : string.Empty;
+        }
+
+        /// <summary>
+        /// Indica si los datos de recepción (llave y acompañantes) se pueden editar antes del ingreso definitivo.
+        /// </summary>
+        public static bool PuedeEditarDatosCheckIn(Reservacion? reservacion)
+        {
+            if (reservacion == null)
+                return true;
+
+            bool yaHizoCheckOut = reservacion.Estado == EstadoReservacion.Completada || reservacion.FechaCheckOut.HasValue;
+            return !yaHizoCheckOut
+                && reservacion.Estado != EstadoReservacion.EnCurso
+                && reservacion.Estado != EstadoReservacion.Cancelada;
+        }
+
         private void ActualizarEstadoBotonesOperacion()
         {
+            Color colorEditable = Color.FromArgb(250, 242, 226);
+            Color colorSoloLectura = Color.FromArgb(232, 220, 200);
+
             if (_reservacion == null)
             {
                 btnCheckIn.Enabled = false;
                 btnCheckOut.Enabled = false;
                 btnRegistrarPago.Enabled = false;
-                txtLlave.ReadOnly = true;
-                txtAcompanantes.ReadOnly = true;
+                txtLlave.Enabled = true;
+                txtLlave.ReadOnly = false;
+                txtLlave.BackColor = colorEditable;
+                txtAcompanantes.Enabled = true;
+                txtAcompanantes.ReadOnly = false;
+                txtAcompanantes.BackColor = colorEditable;
                 return;
             }
 
@@ -344,12 +378,17 @@ namespace Hotel.WindowsForms
             bool puedeCheckIn = _reservacion.Estado == EstadoReservacion.Confirmada && !yaHizoCheckOut;
             bool puedeCheckOut = _reservacion.Estado == EstadoReservacion.EnCurso && !yaHizoCheckOut;
             bool puedePagar = _reservacion.Estado is EstadoReservacion.PendientePago or EstadoReservacion.Confirmada or EstadoReservacion.EnCurso;
+            bool puedeEditarCheckIn = PuedeEditarDatosCheckIn(_reservacion);
 
             btnCheckIn.Enabled = puedeCheckIn;
             btnCheckOut.Enabled = puedeCheckOut;
             btnRegistrarPago.Enabled = puedePagar;
-            txtLlave.ReadOnly = !puedeCheckIn;
-            txtAcompanantes.ReadOnly = !puedeCheckIn;
+            txtLlave.Enabled = true;
+            txtLlave.ReadOnly = !puedeEditarCheckIn;
+            txtLlave.BackColor = puedeEditarCheckIn ? colorEditable : colorSoloLectura;
+            txtAcompanantes.Enabled = true;
+            txtAcompanantes.ReadOnly = !puedeEditarCheckIn;
+            txtAcompanantes.BackColor = puedeEditarCheckIn ? colorEditable : colorSoloLectura;
         }
 
         private void MostrarEnPantalla()
@@ -366,7 +405,22 @@ namespace Hotel.WindowsForms
             lblEntrada.Text = _reservacion.FechaInicio.ToString("dd/MM/yyyy");
             lblSalida.Text = _reservacion.FechaFin.ToString("dd/MM/yyyy");
             lblEstado.Text = _reservacion.Estado.ToString();
-            txtLlave.Text = ObtenerLlaveAsignada(_reservacion);
+
+            bool cambioDeReservacion = _ultimoReservacionIdMostrada != _reservacion.Id;
+            _ultimoReservacionIdMostrada = _reservacion.Id;
+            if (cambioDeReservacion)
+            {
+                txtLlave.Text = ObtenerLlaveAsignada(_reservacion);
+                txtAcompanantes.Text = ObtenerAcompanantesRegistrados(_reservacion);
+            }
+            else
+            {
+                if (string.IsNullOrWhiteSpace(txtLlave.Text))
+                    txtLlave.Text = ObtenerLlaveAsignada(_reservacion);
+                string acompGuardados = ObtenerAcompanantesRegistrados(_reservacion);
+                if (!string.IsNullOrWhiteSpace(acompGuardados))
+                    txtAcompanantes.Text = acompGuardados;
+            }
             ActualizarEstadoBotonesOperacion();
 
             var moneda = MonedaFacturaSeleccionada();
@@ -432,10 +486,13 @@ namespace Hotel.WindowsForms
                 ? ObtenerLlaveAsignada(_reservacion)
                 : txtLlave.Text.Trim();
 
+            string acompanantes = string.Join(", ",
+                txtAcompanantes.Text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+
             var dto = new CheckInDto
             {
                 HabitacionId = _reservacion.HabitacionId,
-                Acompanantes = txtAcompanantes.Text.Trim(),
+                Acompanantes = acompanantes,
                 NumeroLlave = llaveAsignada
             };
 
@@ -448,9 +505,8 @@ namespace Hotel.WindowsForms
             {
                 _reservacion.Estado = EstadoReservacion.EnCurso;
                 _reservacion.FechaCheckIn = DateTime.Now;
-                _reservacion.Observaciones = string.IsNullOrWhiteSpace(_reservacion.Observaciones)
-                    ? $"Llave: {llaveAsignada}"
-                    : $"{_reservacion.Observaciones} | Llave: {llaveAsignada}";
+                string textoAcomp = string.IsNullOrWhiteSpace(acompanantes) ? string.Empty : $" | Acompañantes: {acompanantes}";
+                _reservacion.Observaciones = $"{_reservacion.Observaciones}{textoAcomp} | Llave: {llaveAsignada}".Trim(' ', '|');
                 var habLocal = CatalogoLocal.Habitaciones.FirstOrDefault(h => h.Id == _reservacion.HabitacionId || h.Numero == _reservacion.Habitacion?.Numero);
                 if (habLocal != null) habLocal.EstadoOperativo = EstadoHabitacion.Ocupada;
                 MostrarEnPantalla();

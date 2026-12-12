@@ -282,10 +282,13 @@ namespace Hotel.WindowsForms
             // 
             // txtAcompanantes
             // 
+            txtAcompanantes.AcceptsReturn = true;
             txtAcompanantes.BackColor = Color.FromArgb(250, 242, 226);
             txtAcompanantes.Location = new Point(18, 48);
+            txtAcompanantes.MaxLength = 250;
             txtAcompanantes.Multiline = true;
             txtAcompanantes.Name = "txtAcompanantes";
+            txtAcompanantes.ScrollBars = ScrollBars.Vertical;
             txtAcompanantes.Size = new Size(372, 54);
             txtAcompanantes.TabIndex = 1;
             // 
