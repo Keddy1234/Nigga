@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using Hotel.Dominio.DTOs;
 using Hotel.Dominio.Entidades;
 using Hotel.Dominio.Enums;
@@ -86,8 +87,10 @@ namespace Hotel.WindowsForms
             };
         }
 
-        private async Task CargarReservacionesPendientesAsync()
+        private async Task CargarReservacionesPendientesAsync(bool mantenerReservaActual = false)
         {
+            int? idMantener = mantenerReservaActual ? _reservacion?.Id : null;
+
             try
             {
                 var tc = await ApiClient.GetAsync<TipoCambioDto>("api/reservaciones/tipo-cambio");
@@ -104,11 +107,8 @@ namespace Hotel.WindowsForms
             try
             {
                 var remotas = await ApiClient.GetAsync<List<Reservacion>>("api/reservaciones") ?? new();
-                foreach (var r in remotas)
-                {
-                    if (!ApiClient.ReservacionesLocales.Any(x => x.Codigo == r.Codigo))
-                        ApiClient.ReservacionesLocales.Add(r);
-                }
+                ApiClient.ReservacionesLocales.Clear();
+                ApiClient.ReservacionesLocales.AddRange(remotas);
             }
             catch
             {
@@ -134,7 +134,24 @@ namespace Hotel.WindowsForms
             cmbPendientesCheckIn.DataSource = opciones;
             cmbPendientesCheckIn.DisplayMember = "Etiqueta";
             cmbPendientesCheckIn.ValueMember = "Id";
+
+            if (idMantener.HasValue)
+            {
+                if (_listaPendientes.Any(r => r.Id == idMantener.Value))
+                    cmbPendientesCheckIn.SelectedValue = idMantener.Value;
+                else
+                    cmbPendientesCheckIn.SelectedIndex = -1;
+            }
             _cargandoCombo = false;
+
+            if (mantenerReservaActual && _reservacion != null)
+            {
+                var actualizada = ApiClient.ReservacionesLocales.FirstOrDefault(r => r.Id == _reservacion.Id);
+                if (actualizada != null)
+                    _reservacion = actualizada;
+                MostrarEnPantalla();
+                return;
+            }
 
             if (_listaPendientes.Count > 0)
                 SeleccionarDesdeComboPendientes();
@@ -213,11 +230,25 @@ namespace Hotel.WindowsForms
                 return;
             }
 
+            bool apiResponde = false;
             try
             {
                 var lista = await ApiClient.GetAsync<List<Reservacion>>($"api/reservaciones/documento/{Uri.EscapeDataString(criterio)}") ?? new();
+                apiResponde = true;
                 if (TemaAdminRustico.EstaCerradoODispuesto(this, dgvConsumos)) return;
                 _reservacion = lista.FirstOrDefault();
+
+                if (_reservacion == null)
+                {
+                    var todas = await ApiClient.GetAsync<List<Reservacion>>("api/reservaciones") ?? new();
+                    if (TemaAdminRustico.EstaCerradoODispuesto(this, dgvConsumos)) return;
+                    _reservacion = todas
+                        .Where(r => string.Equals(r.Cliente?.NumeroDocumento, criterio, StringComparison.OrdinalIgnoreCase)
+                                 || string.Equals(r.Codigo, criterio, StringComparison.OrdinalIgnoreCase)
+                                 || r.Codigo.EndsWith(criterio, StringComparison.OrdinalIgnoreCase))
+                        .OrderByDescending(r => r.Id)
+                        .FirstOrDefault();
+                }
 
                 if (_reservacion != null)
                 {
@@ -225,32 +256,34 @@ namespace Hotel.WindowsForms
                     return;
                 }
             }
-            catch
+            catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException)
             {
+            }
+            catch (Exception ex)
+            {
+                if (!TemaAdminRustico.EstaCerradoODispuesto(this))
+                    MessageBox.Show(ex.Message, "Consulta", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
 
             if (TemaAdminRustico.EstaCerradoODispuesto(this, dgvConsumos)) return;
 
-            var encontradaLocal = ApiClient.ReservacionesLocales.FirstOrDefault(r =>
-                r.Cliente?.NumeroDocumento == criterio ||
-                r.Codigo.EndsWith(criterio, StringComparison.OrdinalIgnoreCase));
+            var encontradaLocal = !apiResponde
+                ? ApiClient.ReservacionesLocales
+                    .Where(r => string.Equals(r.Cliente?.NumeroDocumento, criterio, StringComparison.OrdinalIgnoreCase)
+                             || string.Equals(r.Codigo, criterio, StringComparison.OrdinalIgnoreCase)
+                             || r.Codigo.EndsWith(criterio, StringComparison.OrdinalIgnoreCase))
+                    .OrderByDescending(r => r.Id)
+                    .FirstOrDefault()
+                : null;
 
-            _reservacion = encontradaLocal ?? new Reservacion
+            if (encontradaLocal == null)
             {
-                Id = 1,
-                Codigo = "RES-2026-0001",
-                HabitacionId = 2,
-                ClienteId = 1,
-                FechaInicio = DateTime.Today,
-                FechaFin = DateTime.Today.AddDays(3),
-                Estado = EstadoReservacion.Confirmada,
-                CostoTotal = 549840m,
-                CantidadHuespedes = 2,
-                Observaciones = "Modalidad: Tasa Cero a 3 meses",
-                Cliente = new Cliente { Nombres = "Carlos", Apellidos = "Mendoza Delgado", NumeroDocumento = criterio },
-                Habitacion = new Habitacion { Id = 2, Numero = "102", Piso = 1 }
-            };
+                MessageBox.Show("No se encontraron reservaciones para ese documento o código.", "Sin resultados", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
 
+            _reservacion = encontradaLocal;
             InicializarCuentaSegunModalidad(_reservacion);
             SincronizarMonedaDesdeObservaciones(_reservacion.Observaciones);
             MostrarEnPantalla();
@@ -274,6 +307,51 @@ namespace Hotel.WindowsForms
             MostrarEnPantalla();
         }
 
+        /// <summary>
+        /// Obtiene la llave magnética registrada o asigna automáticamente la llave 1 de la habitación.
+        /// </summary>
+        public static string ObtenerLlaveAsignada(Reservacion reservacion)
+        {
+            if (!string.IsNullOrWhiteSpace(reservacion.Observaciones))
+            {
+                var match = Regex.Match(reservacion.Observaciones, @"Llave:\s*(\d+)");
+                if (match.Success && match.Groups[1].Value.Length > 0)
+                    return match.Groups[1].Value[..Math.Min(8, match.Groups[1].Value.Length)];
+            }
+
+            string baseHab = new string((reservacion.Habitacion?.Numero ?? reservacion.HabitacionId.ToString()).Where(char.IsDigit).ToArray());
+            if (string.IsNullOrEmpty(baseHab))
+                baseHab = "101";
+            if (baseHab.Length > 6)
+                baseHab = baseHab[..6];
+
+            return $"{baseHab}01";
+        }
+
+        private void ActualizarEstadoBotonesOperacion()
+        {
+            if (_reservacion == null)
+            {
+                btnCheckIn.Enabled = false;
+                btnCheckOut.Enabled = false;
+                btnRegistrarPago.Enabled = false;
+                txtLlave.ReadOnly = true;
+                txtAcompanantes.ReadOnly = true;
+                return;
+            }
+
+            bool yaHizoCheckOut = _reservacion.Estado == EstadoReservacion.Completada || _reservacion.FechaCheckOut.HasValue;
+            bool puedeCheckIn = _reservacion.Estado == EstadoReservacion.Confirmada && !yaHizoCheckOut;
+            bool puedeCheckOut = _reservacion.Estado == EstadoReservacion.EnCurso && !yaHizoCheckOut;
+            bool puedePagar = _reservacion.Estado is EstadoReservacion.PendientePago or EstadoReservacion.Confirmada or EstadoReservacion.EnCurso;
+
+            btnCheckIn.Enabled = puedeCheckIn;
+            btnCheckOut.Enabled = puedeCheckOut;
+            btnRegistrarPago.Enabled = puedePagar;
+            txtLlave.ReadOnly = !puedeCheckIn;
+            txtAcompanantes.ReadOnly = !puedeCheckIn;
+        }
+
         private void MostrarEnPantalla()
         {
             if (_reservacion == null || TemaAdminRustico.EstaCerradoODispuesto(this, dgvConsumos)) return;
@@ -288,6 +366,8 @@ namespace Hotel.WindowsForms
             lblEntrada.Text = _reservacion.FechaInicio.ToString("dd/MM/yyyy");
             lblSalida.Text = _reservacion.FechaFin.ToString("dd/MM/yyyy");
             lblEstado.Text = _reservacion.Estado.ToString();
+            txtLlave.Text = ObtenerLlaveAsignada(_reservacion);
+            ActualizarEstadoBotonesOperacion();
 
             var moneda = MonedaFacturaSeleccionada();
             var monedaAlterna = moneda == Moneda.USD ? Moneda.CRC : Moneda.USD;
@@ -332,11 +412,31 @@ namespace Hotel.WindowsForms
                 return;
             }
 
+            if (_reservacion.Estado == EstadoReservacion.Completada || _reservacion.FechaCheckOut.HasValue)
+            {
+                MessageBox.Show("Esta reservación ya realizó Check-Out y no puede volver a hacer Check-In.", "Check-In no permitido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (_reservacion.Estado == EstadoReservacion.EnCurso)
+            {
+                MessageBox.Show("Esta reservación ya se encuentra En Curso.", "Check-In no permitido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (_reservacion.Estado != EstadoReservacion.Confirmada)
+            {
+                MessageBox.Show("Solo se permite el Check-In de reservaciones en estado Confirmada.", "Check-In no permitido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            string llaveAsignada = string.IsNullOrWhiteSpace(txtLlave.Text)
+                ? ObtenerLlaveAsignada(_reservacion)
+                : txtLlave.Text.Trim();
+
             var dto = new CheckInDto
             {
                 HabitacionId = _reservacion.HabitacionId,
                 Acompanantes = txtAcompanantes.Text.Trim(),
-                NumeroLlave = string.IsNullOrWhiteSpace(txtLlave.Text) ? $"{_reservacion.Habitacion?.Numero ?? "101"}01" : txtLlave.Text.Trim()
+                NumeroLlave = llaveAsignada
             };
 
             try
@@ -344,17 +444,32 @@ namespace Hotel.WindowsForms
                 await ApiClient.PostAsync($"api/reservaciones/{_reservacion.Id}/checkin", dto);
                 await RefrescarVistaAsync();
             }
-            catch
+            catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException)
             {
                 _reservacion.Estado = EstadoReservacion.EnCurso;
                 _reservacion.FechaCheckIn = DateTime.Now;
+                _reservacion.Observaciones = string.IsNullOrWhiteSpace(_reservacion.Observaciones)
+                    ? $"Llave: {llaveAsignada}"
+                    : $"{_reservacion.Observaciones} | Llave: {llaveAsignada}";
                 var habLocal = CatalogoLocal.Habitaciones.FirstOrDefault(h => h.Id == _reservacion.HabitacionId || h.Numero == _reservacion.Habitacion?.Numero);
                 if (habLocal != null) habLocal.EstadoOperativo = EstadoHabitacion.Ocupada;
                 MostrarEnPantalla();
             }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Check-In no permitido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
-            await CargarReservacionesPendientesAsync();
-            MessageBox.Show("Check-In confirmado. La habitación pasó a estado Ocupada.", "Check-In", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (_reservacion != null)
+                ApiClient.SincronizarReservacionLocal(_reservacion);
+            ApiClient.NotificarReservacionesActualizadas();
+            await CargarReservacionesPendientesAsync(mantenerReservaActual: true);
+            MessageBox.Show(
+                $"Check-In confirmado (Llave #{llaveAsignada}).\nLa habitación pasó a Ocupada y ya está disponible para pedidos a la habitación.",
+                "Check-In",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
         }
 
         private async Task RegistrarPagoAsync()
@@ -392,7 +507,7 @@ namespace Hotel.WindowsForms
                 });
                 await RefrescarVistaAsync();
             }
-            catch
+            catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException)
             {
                 _cuenta ??= new EstadoCuentaDto { ReservacionId = _reservacion.Id, Codigo = _reservacion.Codigo, Hospedaje = _reservacion.CostoTotal };
                 _cuenta.Pagado += ConversorMoneda.ConvertirAColones(monto, monedaPago);
@@ -400,7 +515,15 @@ namespace Hotel.WindowsForms
                     _reservacion.Estado = EstadoReservacion.Confirmada;
                 MostrarEnPantalla();
             }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "No se pudo registrar el pago", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
+            if (_reservacion != null)
+                ApiClient.SincronizarReservacionLocal(_reservacion);
+            await CargarReservacionesPendientesAsync(mantenerReservaActual: true);
             txtReferencia.Clear();
             MessageBox.Show("Pago registrado.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
@@ -417,9 +540,8 @@ namespace Hotel.WindowsForms
             {
                 _cuenta = await ApiClient.PostAsync<object, EstadoCuentaDto>($"api/reservaciones/{_reservacion.Id}/checkout", new { });
                 await RefrescarVistaAsync();
-                MessageBox.Show("Check-Out realizado. La habitación pasó a estado En Limpieza.", "Check-Out", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-            catch
+            catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException)
             {
                 decimal saldo = (_cuenta?.Hospedaje ?? _reservacion.CostoTotal) + (_cuenta?.Consumos ?? 0) - (_cuenta?.Pagado ?? 0);
                 if (saldo > 0)
@@ -433,9 +555,18 @@ namespace Hotel.WindowsForms
                 var habLocal = CatalogoLocal.Habitaciones.FirstOrDefault(h => h.Id == _reservacion.HabitacionId || h.Numero == _reservacion.Habitacion?.Numero);
                 if (habLocal != null) habLocal.EstadoOperativo = EstadoHabitacion.EnLimpieza;
                 MostrarEnPantalla();
-                await CargarReservacionesPendientesAsync();
-                MessageBox.Show("Check-Out registrado exitosamente. La habitación pasó a estado En Limpieza.", "Check-Out", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Check-Out no permitido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (_reservacion != null)
+                ApiClient.SincronizarReservacionLocal(_reservacion);
+            ApiClient.NotificarReservacionesActualizadas();
+            await CargarReservacionesPendientesAsync(mantenerReservaActual: true);
+            MessageBox.Show("Check-Out realizado. La habitación pasó a estado En Limpieza y la reservación quedó bloqueada.", "Check-Out", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private FacturaDto ConstruirFacturaLocal(Moneda destino)

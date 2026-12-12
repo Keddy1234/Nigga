@@ -9,8 +9,13 @@ namespace Hotel.WindowsForms;
 /// </summary>
 public partial class FrmLoginAdmin : Form
 {
+    public const int MaxIntentosLogin = 3;
     private const string UsuarioEsperado = "administrador";
     private const string ContrasenaEsperada = "admin123";
+    private int _intentosFallidos;
+
+    public int IntentosFallidos => _intentosFallidos;
+    public int IntentosRestantes => Math.Max(0, MaxIntentosLogin - _intentosFallidos);
 
     public FrmLoginAdmin()
     {
@@ -47,16 +52,48 @@ public partial class FrmLoginAdmin : Form
                && CryptographicOperations.FixedTimeEquals(ingresada, esperada);
     }
 
+    /// <summary>
+    /// Registra un intento de acceso respetando el límite máximo de intentos fallidos.
+    /// </summary>
+    public bool IntentarAcceso(string? usuario, string? contrasena)
+    {
+        if (_intentosFallidos >= MaxIntentosLogin)
+            return false;
+
+        if (ValidarCredenciales(usuario, contrasena))
+            return true;
+
+        _intentosFallidos++;
+        return false;
+    }
+
     private void BtnIngresar_Click(object? sender, EventArgs e)
     {
-        if (ValidarCredenciales(txtUsuario.Text, txtContrasena.Text))
+        if (IntentarAcceso(txtUsuario.Text, txtContrasena.Text))
         {
             DialogResult = DialogResult.OK;
             Close();
             return;
         }
 
-        lblError.Text = "Usuario o contraseña incorrectos. Verifique e intente de nuevo.";
+        if (IntentosRestantes <= 0)
+        {
+            txtUsuario.Enabled = false;
+            txtContrasena.Enabled = false;
+            chkMostrarContrasena.Enabled = false;
+            btnIngresar.Enabled = false;
+            lblError.Text = $"Se alcanzó el límite máximo de {MaxIntentosLogin} intentos fallidos. Acceso bloqueado.";
+            MessageBox.Show(
+                $"Ha superado el límite máximo de {MaxIntentosLogin} intentos fallidos. La aplicación se cerrará por seguridad.",
+                "Acceso bloqueado",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+            DialogResult = DialogResult.Cancel;
+            Close();
+            return;
+        }
+
+        lblError.Text = $"Usuario o contraseña incorrectos. Le quedan {IntentosRestantes} intento(s).";
         txtContrasena.Clear();
         txtContrasena.Focus();
     }

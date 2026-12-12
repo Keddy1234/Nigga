@@ -15,6 +15,7 @@ public partial class FrmRestauranteHuespedes : Form
     private readonly List<ItemCarrito> _carrito = new();
     private Platillo? _platilloSeleccionado;
     private bool _sincronizandoMenu;
+    private bool _refrescandoActivas;
 
     private sealed class ItemCarrito
     {
@@ -98,6 +99,9 @@ public partial class FrmRestauranteHuespedes : Form
     private void ConfigurarEventos()
     {
         Load += async (_, _) => await CargarDatosInicialesAsync();
+        Activated += async (_, _) => await RefrescarReservacionesActivasAsync();
+        ApiClient.ReservacionesActualizadas += OnReservacionesActualizadas;
+        FormClosed += (_, _) => ApiClient.ReservacionesActualizadas -= OnReservacionesActualizadas;
         cmbCategoriaFiltro.SelectedIndexChanged += (_, _) =>
         {
             if (!_sincronizandoMenu)
@@ -143,33 +147,77 @@ public partial class FrmRestauranteHuespedes : Form
         btnCancelarPedido.Click += async (_, _) => await CancelarPedidoAsync();
     }
 
-    private async Task CargarDatosInicialesAsync()
+    private void OnReservacionesActualizadas()
     {
+        if (TemaAdminRustico.EstaCerradoODispuesto(this, cmbHabitacion) || !IsHandleCreated)
+            return;
+
+        BeginInvoke(new Action(async () => await RefrescarReservacionesActivasAsync()));
+    }
+
+    private async Task RefrescarReservacionesActivasAsync()
+    {
+        if (_refrescandoActivas || TemaAdminRustico.EstaCerradoODispuesto(this, cmbHabitacion))
+            return;
+
+        _refrescandoActivas = true;
         try
         {
-            _reservacionesActivas = await ApiClient.GetAsync<List<Reservacion>>("api/reservaciones?Estado=EnCurso") ?? new();
+            int? idSeleccionadoPrev = cmbHabitacion.SelectedValue as int?;
+            try
+            {
+                var enCurso = await ApiClient.GetAsync<List<Reservacion>>("api/reservaciones?Estado=EnCurso") ?? new();
+                _reservacionesActivas = enCurso
+                    .Where(r => r.Estado == EstadoReservacion.EnCurso)
+                    .ToList();
+            }
+            catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException)
+            {
+                _reservacionesActivas = ApiClient.ReservacionesLocales
+                    .Where(r => r.Estado == EstadoReservacion.EnCurso)
+                    .ToList();
+            }
+            catch
+            {
+            }
+
+            if (!TemaAdminRustico.EstaCerradoODispuesto(this, cmbHabitacion))
+                PoblarHabitacionesActivas(idSeleccionadoPrev);
+        }
+        finally
+        {
+            _refrescandoActivas = false;
+        }
+    }
+
+    private async Task CargarDatosInicialesAsync()
+    {
+        await RefrescarReservacionesActivasAsync();
+
+        try
+        {
             _categorias = await ApiClient.GetAsync<List<CategoriaPlatillo>>("api/platillos/categorias") ?? new();
             _platillos = await ApiClient.GetAsync<List<Platillo>>("api/platillos?soloDisponibles=true") ?? new();
             _pedidos = await ApiClient.GetAsync<List<PedidoRestaurante>>("api/pedidos") ?? new();
         }
         catch
         {
-            CargarRespaldoLocal();
+            CargarMenuRespaldoLocal();
         }
 
         if (_platillos.Count == 0 || !_platillos.Any(p => p.CategoriaId == CatalogoLocal.CategoriaBebidas && p.Precio == 0m))
-            CargarRespaldoLocal();
+            CargarMenuRespaldoLocal();
 
         if (TemaAdminRustico.EstaCerradoODispuesto(this, cmbHabitacion, flpMenu, dgvPedidos)) return;
 
-        PoblarHabitacionesActivas();
+        PoblarHabitacionesActivas(cmbHabitacion.SelectedValue as int?);
         PoblarCategoriasFiltro();
         RefrescarComboBebidas();
         RenderizarTarjetasMenu();
         RefrescarTablaPedidos(_pedidos);
     }
 
-    private void PoblarHabitacionesActivas()
+    private void PoblarHabitacionesActivas(int? preservarReservacionId = null)
     {
         var opciones = _reservacionesActivas.Select(r => new OpcionReservacion
         {
@@ -181,6 +229,9 @@ public partial class FrmRestauranteHuespedes : Form
         cmbHabitacion.DataSource = opciones;
         cmbHabitacion.DisplayMember = "Descripcion";
         cmbHabitacion.ValueMember = "ReservacionId";
+
+        if (preservarReservacionId.HasValue && opciones.Any(o => o.ReservacionId == preservarReservacionId.Value))
+            cmbHabitacion.SelectedValue = preservarReservacionId.Value;
     }
 
     private void PoblarCategoriasFiltro()
@@ -645,14 +696,10 @@ public partial class FrmRestauranteHuespedes : Form
         (actual == EstadoPedido.EnCocina && siguiente == EstadoPedido.EnCamino) ||
         (actual == EstadoPedido.EnCamino && siguiente == EstadoPedido.Entregado);
 
-    private void CargarRespaldoLocal()
+    private void CargarMenuRespaldoLocal()
     {
         _categorias = CatalogoLocal.Categorias;
         _platillos = CatalogoLocal.Platillos;
-
-        _reservacionesActivas = ApiClient.ReservacionesLocales
-            .Where(r => r.Estado == EstadoReservacion.EnCurso || r.Estado == EstadoReservacion.Confirmada)
-            .ToList();
 
         foreach (var p in ApiClient.PedidosLocales)
         {

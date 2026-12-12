@@ -71,6 +71,23 @@ namespace Hotel.WindowsForms.Servicios
             }
         };
 
+        public static event Action? ReservacionesActualizadas;
+
+        public static void NotificarReservacionesActualizadas()
+            => ReservacionesActualizadas?.Invoke();
+
+        public static void SincronizarReservacionLocal(Reservacion reserva)
+        {
+            if (reserva == null) return;
+            int idx = ReservacionesLocales.FindIndex(x =>
+                (reserva.Id > 0 && x.Id == reserva.Id)
+                || (!string.IsNullOrWhiteSpace(reserva.Codigo) && x.Codigo.Equals(reserva.Codigo, StringComparison.OrdinalIgnoreCase)));
+            if (idx >= 0)
+                ReservacionesLocales[idx] = reserva;
+            else
+                ReservacionesLocales.Insert(0, reserva);
+        }
+
         static ApiClient()
         {
             var (urlBase, adminKey, timeoutSegundos) = LeerConfiguracionApi();

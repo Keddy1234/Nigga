@@ -165,13 +165,17 @@ public class ReservacionServicio : IReservacionServicio
             var reservacion = await _uow.Reservaciones.ObtenerDetalleAsync(id)
                               ?? throw new NoEncontradoException("Reservación no encontrada.");
 
+            if (reservacion.Estado == EstadoReservacion.Completada || reservacion.FechaCheckOut.HasValue)
+                throw new ReglaNegocioException("Esta reservación ya realizó Check-Out y no se puede volver a hacer Check-In.");
+            if (reservacion.Estado == EstadoReservacion.EnCurso)
+                throw new ReglaNegocioException("Esta reservación ya tiene un Check-In activo (En Curso).");
             if (reservacion.Estado != EstadoReservacion.Confirmada)
                 throw new ReglaNegocioException("Solo se permite el check-in de reservaciones confirmadas.");
             if (reservacion.HabitacionId != dto.HabitacionId)
                 throw new ReglaNegocioException("La habitación no corresponde a la reservación.");
 
-            // Política de llegada: desde el día de entrada hasta un día después
-            var hoy = DateTime.Today;
+            // Política de llegada: desde el día de entrada hasta un día después (hora oficial Costa Rica UTC-6)
+            var hoy = DateTime.UtcNow.AddHours(-6).Date;
             if (hoy < reservacion.FechaInicio.Date || hoy > reservacion.FechaInicio.Date.AddDays(1))
                 throw new ReglaNegocioException("El check-in está fuera de la política de llegada.");
 
