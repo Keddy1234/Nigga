@@ -11,6 +11,7 @@ using Hotel.LogicaNegocios.Servicios;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,7 +33,48 @@ builder.Services.AddControllers().AddJsonOptions(o =>
     o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Posada del Roble — Hotel API",
+        Version = "v1",
+        Description = "API RESTful del Sistema de Reservaciones y Gestión Hotelera (.NET 9 + SQL Server)."
+    });
+    c.AddSecurityDefinition("AdminKey", new OpenApiSecurityScheme
+    {
+        Name = "X-Hotel-Admin-Key",
+        Type = SecuritySchemeType.ApiKey,
+        In = ParameterLocation.Header,
+        Description = "Clave administrativa para endpoints del personal (Hotel.WindowsForms)."
+    });
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "HMAC-SHA256",
+        In = ParameterLocation.Header,
+        Description = "Token de sesión del huésped emitido en /api/clientes/login o /api/clientes."
+    });
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "AdminKey" }
+            },
+            Array.Empty<string>()
+        },
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
 
 builder.Services.AddDbContext<HotelDbContext>(o =>
     o.UseSqlServer(builder.Configuration.GetConnectionString("HotelDb"), sql => sql.CommandTimeout(60)));
@@ -328,10 +370,16 @@ app.Use(async (ctx, next) =>
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
-if (app.Environment.IsDevelopment())
+bool swaggerActivo = app.Environment.IsDevelopment()
+    || app.Configuration.GetValue<bool>("Swagger:HabilitadoEnProduccion");
+if (swaggerActivo)
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "Posada del Roble API v1");
+        c.DocumentTitle = "Posada del Roble — Swagger API";
+    });
 }
 
 app.UseCors("PortalWeb");
