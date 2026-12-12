@@ -89,7 +89,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 var origenesCors = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
 if (origenesCors == null || origenesCors.Length == 0)
 {
-    origenesCors = ["https://hotelroble.vercel.app", "http://localhost:5158", "https://localhost:7096"];
+    origenesCors = ["https://posadadelroble.runasp.net", "http://localhost:5158", "https://localhost:7096"];
 }
 
 builder.Services.AddCors(options =>

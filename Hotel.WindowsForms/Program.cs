@@ -19,6 +19,10 @@ static class Program
         CultureInfo.DefaultThreadCurrentUICulture = cultura;
 
         ApplicationConfiguration.Initialize();
+        using var login = new FrmLoginAdmin();
+        if (login.ShowDialog() != DialogResult.OK)
+            return;
+
         Application.Run(new FrmPrincipal());
     }
 }
