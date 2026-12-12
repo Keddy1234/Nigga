@@ -1,5 +1,7 @@
 # Decisiones de Diseño — Sistema Hotelero Posada del Roble
 
+> Versión imprimible en Word: [Decisiones_de_Diseno.docx](./Decisiones_de_Diseno.docx)
+
 Este documento resume las decisiones arquitectónicas, reglas de negocio y controles técnicos adoptados en el desarrollo del sistema conforme a la especificación académica.
 
 ---
@@ -7,7 +9,8 @@ Este documento resume las decisiones arquitectónicas, reglas de negocio y contr
 ## 1. Arquitectura Limpia e Inyección de Dependencias
 
 - **Separación estricta en 5 capas:** `Hotel.Dominio` concentra el modelo y las reglas matemáticas puras sin depender de EF Core ni de infraestructura. `Hotel.LogicaNegocios` depende solo de interfaces (`IUnidadTrabajo`), mientras `Hotel.AccesoDatos` implementa la persistencia SQL Server mediante `HotelDbContext`.
-- **Desacoplamiento total en UI:** `Hotel.WindowsForms` solo referencia `Hotel.Dominio` (para DTOs, enums y reglas locales de vista) y consume `Hotel.Api` mediante `ApiClient` (`HttpClient`). Su dirección base se lee de variables de entorno (`HOTEL_API_URL`) o `Hotel.WindowsForms/appsettings.json`.
+- **Desacoplamiento total en UI:** `Hotel.WindowsForms` solo referencia `Hotel.Dominio` (para DTOs, enums y reglas locales de vista) y consume `Hotel.Api` mediante `ApiClient` (`HttpClient`). Su dirección base (`https://posadadelroble.runasp.net/`) se lee de variables de entorno (`HOTEL_API_URL`) o `Hotel.WindowsForms/appsettings.json`.
+- **Portal Web unificado en `.NET 9`:** `Hotel.Api` sirve directamente `wwwroot/index.html` y sus activos sin emplear `.aspx`, consolidando backend, Swagger y frontend cliente en un único despliegue sobre **MonsterASP.NET**. El respaldo en Vercel se mantiene desconectado de la API.
 - **Resiliencia en nube sin romper transacciones manuales:** En `Hotel.Api/Program.cs`, `UseSqlServer` configura `CommandTimeout(60)` y omite `EnableRetryOnFailure`, ya que `UnidadTrabajo` inicia transacciones explícitas con niveles de aislamiento (`BeginTransactionAsync(IsolationLevel)`), evitando conflictos con estrategias de reintento incompatibles.
 
 ---
@@ -21,7 +24,7 @@ Este documento resume las decisiones arquitectónicas, reglas de negocio y contr
 
 ---
 
-## 3. Reglas de Negocio Centralizadas en `Hotel.Dominio`
+## 3. Reglas de Negocio Centralizadas en `Hotel.Dominio` y `Hotel.LogicaNegocios`
 
 ### 3.1 Control de traslapes con intervalo semiabierto `[Entrada, Salida)`
 - Implementado en el Value Object `RangoFechas` (`Entrada < salidaExistente && Salida > entradaExistente`) y replicado en EF Core en `HabitacionRepositorio.ListarDisponiblesAsync` y `ReservacionRepositorio.ExisteTraslapeAsync`.
@@ -40,15 +43,17 @@ $$\text{Total} = \text{Round}(\text{Hospedaje} + \text{RecargoPersonasExtra} - \
 - `PagoServicio` contempla tolerancia de redondeo de hasta `1` centavo USD (`TipoCambioUsdActual * 0.01m`) para liquidar exactamente saldos pagados en dólares sin dejar residuos en colones.
 - `GeneradorFacturaPdf` construye facturas PDF versión `1.4` directamente en memoria en `byte[]` sin librerías externas de terceros, manteniendo `Hotel.Dominio` libre de dependencias.
 
-### 3.4 Cancelación dentro de 15 días
-- `Reservacion.FechaCreacion` registra la creación de la reserva. `ReservacionServicio.CancelarAsync` permite cancelar únicamente en estado `PendientePago` o `Confirmada` y dentro de `DiasMaximoCancelacion = 15` días naturales desde `FechaCreacion`.
+### 3.4 Recepción: Zona horaria `UTC-6`, llave preasignada, acompañantes y cancelación en 15 días
+- `ReservacionServicio.CheckInAsync` valida la ventana de llegada con la fecha oficial de Costa Rica (`DateTime.UtcNow.AddHours(-6).Date`) para compensar servidores hospedados en otras zonas horarias, e impide explícitamente volver a hacer Check-In tras `Completada` o `FechaCheckOut`.
+- `FrmCheckInOut` preasigna automáticamente la llave magnética `1` (`ObtenerLlaveAsignada`), permite editar acompañantes en `PendientePago` y `Confirmada` (`PuedeEditarDatosCheckIn`) y sincroniza de inmediato las estadías `EnCurso` con `FrmRestauranteHuespedes` (`ApiClient.ReservacionesActualizadas`).
+- `ReservacionServicio.CancelarAsync` limita cancelaciones a estados `PendientePago`/`Confirmada` dentro de `DiasMaximoCancelacion = 15` días naturales desde `FechaCreacion`.
 
 ---
 
-## 4. Seguridad en API y Portal Web
+## 4. Seguridad en API, Portal Web y Escritorio
 
-- **Autenticación diferenciada:**
-  - Personal administrativo (`Hotel.WindowsForms`): cabecera `X-Hotel-Admin-Key` validada en tiempo constante (`CryptographicOperations.FixedTimeEquals`) en `SeguridadApiServicio`.
-  - Huéspedes (Portal Web): token **HMAC-SHA256** (`X-Session-Token` enviado luego como `Authorization: Bearer ...`) emitido solo si el cliente ya tiene al menos una reservación al hacer login o tras registrarse, con revocación explícita al hacer `logout`.
+- **Autenticación diferenciada y límite de 3 intentos:**
+  - Personal administrativo (`Hotel.WindowsForms`): pantalla `FrmLoginAdmin` (`administrador` / `admin123`, máximo **3 intentos**, validación en tiempo constante) más cabecera `X-Hotel-Admin-Key` verificada con `CryptographicOperations.FixedTimeEquals` en `SeguridadApiServicio`.
+  - Huéspedes (Portal Web): login por correo (máximo **3 intentos fallidos** e inactividad de **15 minutos**), emitiendo token **HMAC-SHA256** (`X-Session-Token` enviado luego como `Authorization: Bearer ...`) solo si el cliente ya tiene al menos una reservación o al registrarse, con revocación explícita al hacer `logout`.
 - **Protección Anti-IDOR:** en `ClientesController`, `ReservacionesController` y endpoints de facturación, todo huésped autenticado solo puede crear, consultar, facturar o cancelar registros cuyo `ClienteId` coincida con su `SesionHuesped`.
-- **Control de abuso, cabeceras y saneamiento:** rate limiting diferenciado (`10/min` en `auth`, `180/min` global para clientes), CSP estricto (`default-src 'self'`, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`), Swagger deshabilitado en `Production` y bloqueo de caracteres `<`, `>` y de control en `ClienteServicio` y `ReservacionServicio`. Todas las consultas pasan por EF Core parametrizado contra inyección SQL.
+- **Control de abuso, Swagger y saneamiento:** rate limiting diferenciado (`10/min` en `auth`, `180/min` global para clientes), Swagger habilitado con esquema `Authorize` (`AdminKey` + `Bearer`), cabeceras HTTP estrictas (`CSP`, `HSTS`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`) y bloqueo de caracteres `<`, `>` y de control. Todas las consultas pasan por EF Core parametrizado contra inyección SQL.

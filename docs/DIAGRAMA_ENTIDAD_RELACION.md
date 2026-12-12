@@ -1,10 +1,14 @@
 # Diagrama Entidad-Relación y Diccionario de Datos — Posada del Roble
 
-Modelo relacional normalizado en **SQL Server** (`HotelDb`), configurado mediante Fluent API en `HotelDbContext` y replicado en los scripts `script_hotel.sql` (local) y `docs/script_hotel_nube.sql` (nube).
+> Versión imprimible en Word: [Diagrama_Entidad_Relacion.docx](./Diagrama_Entidad_Relacion.docx)
+
+Modelo relacional normalizado en **SQL Server** (`HotelDb` local / `db87147` en la nube MonsterASP.NET), configurado mediante Fluent API en `HotelDbContext` y replicado en los scripts `script_hotel.sql` (local) y `docs/script_hotel_nube.sql` (nube).
 
 ---
 
 ## 1. Diagrama Entidad-Relación (ER)
+
+![Modelo Entidad-Relación SQL Server](./imagenes/diagrama_entidad_relacion.png)
 
 ```mermaid
 erDiagram

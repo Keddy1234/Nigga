@@ -1,14 +1,16 @@
 # Manual Técnico — Sistema de Reservaciones y Gestión Hotelera
 
+> Versión imprimible en Word: [Manual_Tecnico.docx](./Manual_Tecnico.docx)
+
 ---
 
 ## 1. Requisitos del Entorno
 
 - **SDK / Runtime:** `.NET 9` (`net9.0` para Dominio, AccesoDatos, LogicaNegocios y API; `net9.0-windows` para Windows Forms).
-- **Motor de Base de Datos:** Microsoft SQL Server (LocalDB `(localdb)\MSSQLLocalDB` en desarrollo local, SQL Server Express o Azure SQL / SQL Server en la nube).
+- **Motor de Base de Datos:** Microsoft SQL Server (LocalDB `(localdb)\MSSQLLocalDB` en desarrollo local, y **SQL Server en nube `db87147`** en **MonsterASP.NET** para producción).
 - **ORM y Paquetes:**
   - `Microsoft.EntityFrameworkCore.SqlServer` `9.0.9` y `Microsoft.EntityFrameworkCore.Design` `9.0.9` en `Hotel.AccesoDatos` / `Hotel.Api`.
-  - `Swashbuckle.AspNetCore` `6.5.0` (habilitado solo en entorno `Development`).
+  - `Swashbuckle.AspNetCore` `6.5.0` (habilitado en desarrollo y en producción mediante `Swagger:HabilitadoEnProduccion = true` con definiciones de seguridad `AdminKey` y `Bearer`).
   - `WinForms.DataVisualization` `1.10.2` y `Microsoft.AspNet.WebApi.Client` `6.0.0` en `Hotel.WindowsForms`.
 
 ---
@@ -18,14 +20,15 @@
 | Proyecto | Responsabilidad |
 | :--- | :--- |
 | `Hotel.Dominio` | Entidades, Value Objects (`RangoFechas`), DTOs, enums, reglas (`CalculadoraCosto`, `ConversorMoneda`, `GeneradorFacturaPdf`), excepciones e interfaces. |
-| `Hotel.AccesoDatos` | `HotelDbContext`, `UnidadTrabajo` y repositorios EF Core + LINQ. |
-| `Hotel.LogicaNegocios` | Implementación de servicios (`ClienteServicio`, `HabitacionServicio`, `ReservacionServicio`, `PagoServicio`, `PlatilloServicio`, `PedidoServicio`, `ReporteServicio`). |
-| `Hotel.Api` | Controladores REST, middleware de seguridad y errores, `SeguridadApiServicio`, `TipoCambioServicio` y archivos estáticos del portal web (`wwwroot`). |
-| `Hotel.WindowsForms` | Interfaz de escritorio administrativa; consume `Hotel.Api` mediante `ApiClient`. |
+| `Hotel.AccesoDatos` | `HotelDbContext`, `UnidadTrabajo` y 8 repositorios EF Core + LINQ. |
+| `Hotel.LogicaNegocios` | Implementación de servicios (`ClienteServicio`, `TipoHabitacionServicio`, `HabitacionServicio`, `ReservacionServicio`, `PagoServicio`, `PlatilloServicio`, `PedidoServicio`, `ReporteServicio`). |
+| `Hotel.Api` | Controladores REST, middleware de seguridad y errores, `SeguridadApiServicio`, `TipoCambioServicio`, Swagger UI y portal web estático puro `.NET 9` (`wwwroot`). |
+| `Hotel.WindowsForms` | Interfaz de escritorio administrativa (`FrmLoginAdmin` + 8 módulos); consume `Hotel.Api` mediante `ApiClient`. |
 
 ### Configuración fuera del código fuente
-- **Base de datos y secretos API:** [Hotel.Api/appsettings.json](../Hotel.Api/appsettings.json) define `ConnectionStrings:HotelDb`, `Seguridad:AdminApiKey`, `Seguridad:ClaveToken`, `Seguridad:DuracionSesionMinutos` y `Cors:AllowedOrigins`. En nube se sobrescriben con variables de entorno (`ConnectionStrings__HotelDb`, `Seguridad__AdminApiKey`, `Seguridad__ClaveToken`).
-- **URL de API para Windows Forms:** [Hotel.WindowsForms/appsettings.json](../Hotel.WindowsForms/appsettings.json) define `ApiBaseUrl`, `AdminApiKey` y `TimeoutSegundos` (también configurables por `HOTEL_API_URL` y `HOTEL_ADMIN_KEY`).
+- **Base de datos y secretos API:** [Hotel.Api/appsettings.json](../Hotel.Api/appsettings.json) define `ConnectionStrings:HotelDb`, `Seguridad:AdminApiKey`, `Seguridad:ClaveToken`, `Seguridad:DuracionSesionMinutos`, `Swagger:HabilitadoEnProduccion` y `Cors:AllowedOrigins`. En producción (MonsterASP.NET) la cadena real de `db87147` se almacena exclusivamente en `appsettings.Production.json` en el servidor (nunca en el repositorio).
+- **Resiliencia EF Core sin conflictos transaccionales:** `Hotel.Api/Program.cs` configura `UseSqlServer(..., sql => sql.CommandTimeout(60))` sin `EnableRetryOnFailure()`, permitiendo que `UnidadTrabajo` abra transacciones explícitas con niveles de aislamiento (`BeginTransactionAsync(IsolationLevel)`).
+- **URL de API para Windows Forms:** [Hotel.WindowsForms/appsettings.json](../Hotel.WindowsForms/appsettings.json) apunta a `https://posadadelroble.runasp.net/` (`ApiBaseUrl`, `AdminApiKey`, `TimeoutSegundos: 30`), también configurables por `HOTEL_API_URL` y `HOTEL_ADMIN_KEY`. No contiene cadenas de conexión SQL.
 
 ---
 
@@ -42,8 +45,8 @@
 
 ### Aplicación concreta en el proyecto
 - En [HabitacionRepositorio.cs](../Hotel.AccesoDatos/Repositorios/HabitacionRepositorio.cs#L17-L29), `ListarConTipoAsync` construye dinámicamente `IQueryable<Habitacion>` encadenando `Where(...)` condicionales y `OrderBy(...)` para que SQL Server ejecute el filtro antes de llamar a `ToListAsync()`.
-- En [ReservacionRepositorio.cs](../Hotel.AccesoDatos/Repositorios/ReservacionRepositorio.cs#L29-L42), `BuscarAsync` y `ResumenPorMesAsync` mantienen la consulta como `IQueryable` (incluyendo `GroupBy`, `Count`, `Sum` y `EF.Functions.DateDiffDay`) para delegar las agregaciones al motor de base de datos, evitando cargar toda la tabla `Reservaciones` en memoria.
-- Por contraste, una vez traídos únicamente los registros que cruzan el período solicitado, `ReporteServicio.OcupacionPorPeriodoAsync` usa `IEnumerable<DateTime>` (`rango.Dias().Select(...)`) en memoria para proyectar día por día el conteo sobre una lista pequeña.
+- En [ReservacionRepositorio.cs](../Hotel.AccesoDatos/Repositorios/ReservacionRepositorio.cs#L29-L89), `BuscarAsync` y `ResumenPorMesAsync` mantienen la consulta como `IQueryable` (incluyendo `GroupBy`, `Count`, `Sum` y `EF.Functions.DateDiffDay`) para delegar las agregaciones al motor de base de datos, evitando cargar toda la tabla `Reservaciones` en memoria.
+- Por contraste, una vez traídos únicamente los registros que cruzan el período solicitado, [ReporteServicio.cs](../Hotel.LogicaNegocios/Servicios/ReporteServicio.cs#L18-L39) (`OcupacionPorPeriodoAsync`) usa `IEnumerable<DateTime>` (`rango.Dias().Select(...)`) en memoria para proyectar día por día el conteo sobre una lista pequeña.
 
 ---
 
@@ -79,7 +82,7 @@
 | `ReservacionesController` | `GET /api/reservaciones/mis-reservaciones` | Huésped (Bearer) | Lista solo las reservaciones del cliente autenticado |
 | `ReservacionesController` | `POST /api/reservaciones` y `/{id}/cancelar` | Huésped (Anti-IDOR) o Admin | Crear reserva o cancelarla dentro de 15 días desde `FechaCreacion` |
 | `ReservacionesController` | `GET /api/reservaciones/{id}/factura` y `/factura/pdf` | Huésped (Anti-IDOR) o Admin | Factura dual `CRC/USD` en JSON o PDF 1.4 descargable |
-| `ReservacionesController` | `POST /{id}/checkin`, `/{id}/checkout`, `GET /{id}/cuenta`, `PUT /{id}` | Admin | Flujo de ingreso, liquidación y salida |
+| `ReservacionesController` | `POST /{id}/checkin`, `/{id}/checkout`, `GET /{id}/cuenta`, `PUT /{id}` | Admin | Flujo de ingreso (hora Costa Rica `UTC-6`), liquidación y salida |
 | `PagosController` | `GET /api/pagos/reservacion/{id}`, `POST /api/pagos` | Admin | Historial y registro de abonos en `CRC` o `USD` |
 | `PlatillosController` | `GET /api/platillos`, `GET /api/platillos/categorias` | Pública | Catálogo y categorías gastronómicas |
 | `PlatillosController` | `POST / PUT / DELETE /api/platillos` y `/categorias` | Admin | Administración del menú |
@@ -88,11 +91,15 @@
 
 ---
 
-## 6. Compilación y Ejecución Local
+## 6. Despliegue en Nube y Ejecución Local
 
-1. **Base de datos inicial:** Ejecutar [script_hotel.sql](../script_hotel.sql) en SQL Server / SSMS, o iniciar `Hotel.Api` para que `EnsureCreated()` cree y siembre `HotelDb` automáticamente.
-2. **Compilar la solución:**
+1. **Producción en vivo (MonsterASP.NET):**
+   - Portal de huéspedes: `https://posadadelroble.runasp.net/`
+   - Documentación interactiva Swagger: `https://posadadelroble.runasp.net/swagger`
+   - Verificación de salud y BD (`db87147`): `https://posadadelroble.runasp.net/api/health`
+2. **Base de datos local (desarrollo):** Ejecutar [script_hotel.sql](../script_hotel.sql) en SQL Server / SSMS, o iniciar `Hotel.Api` para que `EnsureCreated()` cree y siembre `HotelDb` automáticamente en `(localdb)\MSSQLLocalDB`.
+3. **Compilar la solución:**
    ```powershell
    dotnet build Hotel.sln
    ```
-3. **Ejecutar el sistema completo:** Abrir [Iniciar_Sistema_Completo.bat](../Iniciar_Sistema_Completo.bat) para lanzar `Hotel.Api` en `http://localhost:5158`, el portal web en el navegador y `Hotel.WindowsForms.exe`.
+4. **Ejecutar WinForms:** Abrir [Hotel.sln](../Hotel.sln) en Visual Studio, seleccionar `Hotel.WindowsForms` y presionar **F5** (acceso inicial con `administrador` / `admin123`, máx. 3 intentos).
