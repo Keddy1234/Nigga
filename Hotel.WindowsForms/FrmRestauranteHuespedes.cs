@@ -222,7 +222,7 @@ public partial class FrmRestauranteHuespedes : Form
         var opciones = _reservacionesActivas.Select(r => new OpcionReservacion
         {
             ReservacionId = r.Id,
-            Descripcion = $"Hab. {r.Habitacion?.Numero ?? r.HabitacionId.ToString()} - {r.Cliente?.NombreCompleto ?? r.Codigo}"
+            Descripcion = $"{r.ResumenHabitaciones()} - {r.Cliente?.NombreCompleto ?? r.Codigo}"
         }).ToList();
 
         cmbHabitacion.DataSource = null;

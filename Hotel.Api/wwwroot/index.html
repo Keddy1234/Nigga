@@ -1845,11 +1845,20 @@
           </div>
         </div>
 
-        <div class="grid-3">
+        <div class="grid-2">
           <div class="campo">
-            <label for="cmbHabitacion">Habitación Disponible Asignada</label>
-            <select id="cmbHabitacion" onchange="recalcularCotizacion()"></select>
+            <label for="cmbCantidadHab">Cantidad de Habitaciones (mismo tipo)</label>
+            <select id="cmbCantidadHab" onchange="alCambiarCantidadHab()">
+              <option value="1" selected>1 Habitación</option>
+            </select>
           </div>
+          <div class="campo">
+            <label for="cmbHabitacion">Habitación Principal Asignada</label>
+            <select id="cmbHabitacion" onchange="alCambiarHabitacionSeleccionada()"></select>
+          </div>
+        </div>
+
+        <div class="grid-2">
           <div class="campo">
             <label for="cmbAdultos">Adultos (&ge; 12 años)</label>
             <select id="cmbAdultos" onchange="alCambiarAdultos()">
@@ -1867,13 +1876,18 @@
 
         <div class="grid-2">
           <div class="campo">
-            <label for="txtPreciosPersona">Tarifas por Persona de esta Habitación</label>
+            <label for="txtPreciosPersona">Límite de Personas y Recargo Extra</label>
             <input type="text" id="txtPreciosPersona" readonly />
           </div>
           <div class="campo">
-            <label for="txtDescripcionHab">Descripción Incluida</label>
-            <input type="text" id="txtDescripcionHab" readonly />
+            <label for="txtMultiHabResumen">Habitaciones Incluidas en 1 Sola Factura</label>
+            <input type="text" id="txtMultiHabResumen" readonly />
           </div>
+        </div>
+
+        <div class="campo">
+          <label for="txtDescripcionHab">Descripción Incluida</label>
+          <input type="text" id="txtDescripcionHab" readonly />
         </div>
 
         <div class="grid-2" style="margin-top: 10px;">
@@ -2869,9 +2883,48 @@
       };
     }
 
-    function reconstruirComboNinos(info, adultos, ninosDeseados = 0) {
+    function obtenerCantidadHabitaciones() {
+      return Math.max(1, parseInt(document.getElementById("cmbCantidadHab")?.value || "1", 10) || 1);
+    }
+
+    function obtenerHabitacionesSeleccionadasWeb(cantSolicitada = obtenerCantidadHabitaciones()) {
+      if (!Array.isArray(habitacionesDisponibles) || habitacionesDisponibles.length === 0) return [];
+      const cmbHab = document.getElementById("cmbHabitacion");
+      const idPrincipal = parseInt(cmbHab?.value || "0", 10);
+      const ordenada = [];
+      const principal = habitacionesDisponibles.find(h => Number(h.id) === idPrincipal) || habitacionesDisponibles[0];
+      if (principal) ordenada.push(principal);
+      for (const h of habitacionesDisponibles) {
+        if (ordenada.length >= cantSolicitada) break;
+        if (!ordenada.some(x => Number(x.id) === Number(h.id))) {
+          ordenada.push(h);
+        }
+      }
+      return ordenada.slice(0, cantSolicitada);
+    }
+
+    function actualizarResumenMultiHabWeb() {
+      const info = obtenerInfoTipoActual();
+      const cantHab = obtenerCantidadHabitaciones();
+      const selec = obtenerHabitacionesSeleccionadasWeb(cantHab);
+      const resumenEl = document.getElementById("txtMultiHabResumen");
+      if (!resumenEl) return;
+
+      if (selec.length === 0) {
+        resumenEl.value = "Sin habitaciones disponibles para este rango";
+        return;
+      }
+
+      const nums = selec.map(h => h.numero).join(", ");
+      resumenEl.value = selec.length > 1
+        ? `${selec.length}x ${info.nombre}: Habs. ${nums} (1 sola factura)`
+        : `1x ${info.nombre}: Hab. ${nums} (1 factura)`;
+    }
+
+    function reconstruirComboNinos(info, adultos, ninosDeseados = 0, cantHab = obtenerCantidadHabitaciones()) {
       const cmbNi = document.getElementById("cmbNinos");
-      const maxNinosPermitidos = Math.max(0, info.capTotal - adultos);
+      const maxTotal = info.capTotal * Math.max(1, cantHab);
+      const maxNinosPermitidos = Math.max(0, maxTotal - adultos);
       cmbNi.innerHTML = "";
       for (let i = 0; i <= maxNinosPermitidos; i++) {
         const opt = document.createElement("option");
@@ -2882,45 +2935,94 @@
       cmbNi.value = String(Math.max(0, Math.min(ninosDeseados, maxNinosPermitidos)));
     }
 
-    function reconstruirCombosHuespedes(info) {
+    function reconstruirCombosHuespedes(info, cantHab = obtenerCantidadHabitaciones(), preservarValores = false) {
       const cmbAd = document.getElementById("cmbAdultos");
+      const cmbNi = document.getElementById("cmbNinos");
+      const prevAd = parseInt(cmbAd.value || "2", 10);
+      const prevNi = parseInt(cmbNi.value || "0", 10);
+      const maxTotal = info.capTotal * Math.max(1, cantHab);
+
       cmbAd.innerHTML = "";
-      for (let i = 1; i <= info.capTotal; i++) {
+      for (let i = 1; i <= maxTotal; i++) {
         const opt = document.createElement("option");
         opt.value = String(i);
         opt.textContent = i === 1 ? "1 Adulto" : `${i} Adultos`;
         cmbAd.appendChild(opt);
       }
-      const adDefault = Math.min(2, info.capTotal);
-      cmbAd.value = String(adDefault);
-      reconstruirComboNinos(info, adDefault, 0);
+      const adObjetivo = preservarValores
+        ? Math.max(1, Math.min(prevAd, maxTotal))
+        : Math.min(2, maxTotal);
+      cmbAd.value = String(adObjetivo);
+      reconstruirComboNinos(info, adObjetivo, preservarValores ? prevNi : 0, cantHab);
+    }
+
+    function actualizarComboCantidadHabitaciones() {
+      const cmbCant = document.getElementById("cmbCantidadHab");
+      if (!cmbCant) return 1;
+      const info = obtenerInfoTipoActual();
+      const prevCant = obtenerCantidadHabitaciones();
+      const maxDisp = Math.max(1, habitacionesDisponibles.length);
+      cmbCant.innerHTML = "";
+      for (let i = 1; i <= maxDisp; i++) {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = i === 1
+          ? `1 Habitación (máx. ${info.capTotal} pers.)`
+          : `${i} Habitaciones (${info.nombre} · máx. ${i * info.capTotal} pers.)`;
+        cmbCant.appendChild(opt);
+      }
+      const nuevaCant = Math.max(1, Math.min(prevCant, maxDisp));
+      cmbCant.value = String(nuevaCant);
+      if (nuevaCant !== prevCant) {
+        reconstruirCombosHuespedes(info, nuevaCant, true);
+      }
+      actualizarResumenMultiHabWeb();
+      return nuevaCant;
     }
 
     function alCambiarTipoHab(recargar = true) {
       const info = obtenerInfoTipoActual();
-      reconstruirCombosHuespedes(info);
+      const cmbCant = document.getElementById("cmbCantidadHab");
+      if (cmbCant) cmbCant.value = "1";
+      reconstruirCombosHuespedes(info, 1, false);
       document.getElementById("txtDescripcionHab").value = info.desc;
       if (recargar) cargarHabitacionesYCotizar();
     }
 
+    function alCambiarCantidadHab() {
+      const info = obtenerInfoTipoActual();
+      const cantHab = obtenerCantidadHabitaciones();
+      reconstruirCombosHuespedes(info, cantHab, true);
+      actualizarResumenMultiHabWeb();
+      cargarHabitacionesYCotizar();
+    }
+
+    function alCambiarHabitacionSeleccionada() {
+      actualizarResumenMultiHabWeb();
+      recalcularCotizacion();
+    }
+
     function alCambiarAdultos() {
       const info = obtenerInfoTipoActual();
+      const cantHab = obtenerCantidadHabitaciones();
       const adultos = parseInt(document.getElementById("cmbAdultos").value || "1", 10);
       const ninosPrev = parseInt(document.getElementById("cmbNinos").value || "0", 10);
-      reconstruirComboNinos(info, adultos, ninosPrev);
+      reconstruirComboNinos(info, adultos, ninosPrev, cantHab);
       cargarHabitacionesYCotizar();
     }
 
     function alCambiarNinos() {
       const info = obtenerInfoTipoActual();
+      const cantHab = obtenerCantidadHabitaciones();
+      const maxTotal = info.capTotal * Math.max(1, cantHab);
       const cmbAd = document.getElementById("cmbAdultos");
       const cmbNi = document.getElementById("cmbNinos");
       const adultos = parseInt(cmbAd.value || "1", 10);
       let ninos = parseInt(cmbNi.value || "0", 10);
-      if (adultos + ninos > info.capTotal) {
-        ninos = Math.max(0, info.capTotal - adultos);
+      if (adultos + ninos > maxTotal) {
+        ninos = Math.max(0, maxTotal - adultos);
         cmbNi.value = String(ninos);
-        mostrarAlerta(`La categoría ${info.nombre} admite un máximo de ${info.capTotal} personas.`, true);
+        mostrarAlerta(`Las ${cantHab} habitación(es) de tipo ${info.nombre} admiten un máximo de ${maxTotal} personas.`, true);
       }
       cargarHabitacionesYCotizar();
     }
@@ -2945,15 +3047,18 @@
       const salida = inputSalida.value;
       if (!entrada || !salida) return;
 
+      const info = obtenerInfoTipoActual();
       const tipoId = parseInt(document.getElementById("cmbTipoHab").value || "1", 10);
+      const cantHab = obtenerCantidadHabitaciones();
       const adultos = parseInt(document.getElementById("cmbAdultos").value || "1", 10);
       const ninos = parseInt(document.getElementById("cmbNinos").value || "0", 10);
-      const huespedes = Math.max(1, adultos + ninos);
+      const huespedesTotal = Math.max(1, adultos + ninos);
+      const huespedesPorHab = Math.max(1, Math.min(info.capTotal, Math.ceil(huespedesTotal / cantHab)));
 
       const cmbHab = document.getElementById("cmbHabitacion");
       const prevHabId = cmbHab.value;
 
-      const res = await llamarApi(`/api/habitaciones/disponibles?entrada=${entrada}&salida=${salida}&huespedes=${huespedes}&tipoId=${tipoId}`);
+      const res = await llamarApi(`/api/habitaciones/disponibles?entrada=${entrada}&salida=${salida}&huespedes=${huespedesPorHab}&tipoId=${tipoId}`);
       if (res.apiDisponible && res.ok && Array.isArray(res.data)) {
         habitacionesDisponibles = res.data;
       } else {
@@ -2984,6 +3089,7 @@
         cmbHab.appendChild(opt);
       }
 
+      actualizarComboCantidadHabitaciones();
       await recalcularCotizacion();
     }
 
@@ -3070,12 +3176,16 @@
       const seq = ++cotizacionSeq;
       const info = obtenerInfoTipoActual();
       const moneda = obtenerMonedaReserva();
+      const cantHab = obtenerCantidadHabitaciones();
       const adultos = parseInt(document.getElementById("cmbAdultos").value || "1", 10);
       const ninos = parseInt(document.getElementById("cmbNinos").value || "0", 10);
       const huespedes = Math.max(1, adultos + ninos);
+      const capTotalPerm = info.capTotal * cantHab;
 
-      document.getElementById("txtPreciosPersona").value =
-        `Base incluye ${PERSONAS_INCLUIDAS_BASE} huésped · Persona adicional: +${formatoDesdeColones(RECARGO_PERSONA_EXTRA_NOCHE, moneda)}/noche · Máx. ${info.capTotal} personas`;
+      document.getElementById("txtPreciosPersona").value = cantHab > 1
+        ? `Máx. ${info.capTotal} pers./hab. (${cantHab} habs. = máx. ${capTotalPerm}) · Extra: +${formatoDesdeColones(RECARGO_PERSONA_EXTRA_NOCHE, moneda)}/noche`
+        : `Máx. ${info.capTotal} personas · Base incluye ${PERSONAS_INCLUIDAS_BASE} hués. · Extra: +${formatoDesdeColones(RECARGO_PERSONA_EXTRA_NOCHE, moneda)}/noche`;
+      actualizarResumenMultiHabWeb();
 
       const cmbHab = document.getElementById("cmbHabitacion");
       const selOpt = cmbHab.options[cmbHab.selectedIndex];
@@ -3086,8 +3196,9 @@
 
       const fechaInicio = document.getElementById("dtpEntrada").value;
       const fechaFin = document.getElementById("dtpSalida").value;
-      const { noches, hospedajeCrc } = calcularHospedajeLocal(fechaInicio, fechaFin, tarifaNocheCrc);
-      const extras = Math.max(0, huespedes - PERSONAS_INCLUIDAS_BASE);
+      const { noches, hospedajeCrc: hospUnitario } = calcularHospedajeLocal(fechaInicio, fechaFin, tarifaNocheCrc);
+      const hospedajeCrc = redondear2(hospUnitario * cantHab);
+      const extras = Math.max(0, huespedes - (PERSONAS_INCLUIDAS_BASE * cantHab));
       const recargoCrc = redondear2(extras * RECARGO_PERSONA_EXTRA_NOCHE * noches);
       const subtotalCrc = redondear2(hospedajeCrc + recargoCrc);
       const ivaCrc = redondear2(subtotalCrc * 0.16);
@@ -3112,6 +3223,7 @@
             fechaInicio,
             fechaFin,
             cantidadHuespedes: huespedes,
+            cantidadHabitaciones: cantHab,
             moneda
           })
         });
@@ -3160,6 +3272,14 @@
         return;
       }
 
+      const cantHab = obtenerCantidadHabitaciones();
+      const selecHabs = obtenerHabitacionesSeleccionadasWeb(cantHab);
+      const infoCap = obtenerInfoTipoActual();
+      if (selecHabs.length < cantHab) {
+        mostrarAlerta(`Solo hay ${selecHabs.length} habitación(es) disponibles de tipo ${infoCap.nombre} en esas fechas.`, true);
+        return;
+      }
+
       const fechaInicio = document.getElementById("dtpEntrada").value;
       const fechaFin = document.getElementById("dtpSalida").value;
       if (!fechaInicio || !fechaFin) {
@@ -3183,14 +3303,16 @@
       const moneda = obtenerMonedaReserva();
       const adultos = parseInt(document.getElementById("cmbAdultos").value || "1", 10);
       const ninos = parseInt(document.getElementById("cmbNinos").value || "0", 10);
-      const infoCap = obtenerInfoTipoActual();
-      if (adultos + ninos > infoCap.capTotal) {
-        mostrarAlerta(`La categoría ${infoCap.nombre} admite como máximo ${infoCap.capTotal} huéspedes.`, true);
+      const maxTotalPerm = infoCap.capTotal * cantHab;
+      if (adultos + ninos > maxTotalPerm) {
+        mostrarAlerta(`Las ${cantHab} habitación(es) de tipo ${infoCap.nombre} admiten como máximo ${maxTotalPerm} huéspedes.`, true);
         return;
       }
       const plan = obtenerTextoModalidad();
       const observacionesBase = obsUsuario ? `${obsUsuario} | Modalidad: ${plan}` : `Modalidad: ${plan}`;
-      const observacionesConMoneda = adjuntarEtiquetaMoneda(observacionesBase, moneda);
+      const numsMulti = selecHabs.map(h => h.numero).join(", ");
+      const etiquetaMulti = cantHab > 1 ? `${cantHab} habitaciones (${infoCap.nombre}): Habs. ${numsMulti} | ` : "";
+      const observacionesConMoneda = adjuntarEtiquetaMoneda(`${etiquetaMulti}${observacionesBase}`, moneda);
 
       const cmbHab = document.getElementById("cmbHabitacion");
       const habTexto = cmbHab.options[cmbHab.selectedIndex]?.text || `Hab. #${habitacionId}`;
@@ -3210,6 +3332,8 @@
           body: JSON.stringify({
             clienteId: clienteActual.id,
             habitacionId,
+            habitacionIds: selecHabs.map(h => Number(h.id)),
+            cantidadHabitaciones: cantHab,
             fechaInicio,
             fechaFin,
             cantidadHuespedes: Math.max(1, adultos + ninos),
@@ -3228,7 +3352,7 @@
             return;
           }
           reservaCreadaId = Number(res.data.id || 0);
-          mostrarAlerta(`¡Reservación confirmada en ${moneda} con código ${res.data.codigo}! Podrá consultar, descargar o convertir su factura en Colones o Dólares.`);
+          mostrarAlerta(`¡Reservación confirmada (${cantHab} hab.) en ${moneda} con código ${res.data.codigo} y 1 sola factura unificada!`);
         } else {
           const codigoReserva = "RES-" + Math.floor(10000 + Math.random() * 90000);
           const nuevaReserva = {
@@ -3239,6 +3363,8 @@
             emailCliente: clienteActual.email,
             habitacionId,
             habitacion: { numero: numHab, piso: 1 },
+            habitacionesAsignadas: selecHabs.map(h => ({ habitacionId: Number(h.id), habitacion: h })),
+            cantidadHabitaciones: cantHab,
             fechaInicio: new Date(fechaInicio + "T14:00:00").toISOString(),
             fechaFin: new Date(fechaFin + "T11:00:00").toISOString(),
             fechaCreacion: new Date().toISOString(),
@@ -3251,7 +3377,7 @@
           };
           reservaCreadaId = nuevaReserva.id;
           guardarReservacionStorage(nuevaReserva);
-          mostrarAlerta(`¡Reservación confirmada en ${moneda} con código ${codigoReserva}! Podrá consultar o convertir su factura en Colones o Dólares.`);
+          mostrarAlerta(`¡Reservación confirmada (${cantHab} hab.) en ${moneda} con código ${codigoReserva}! Podrá consultar o convertir su única factura en Colones o Dólares.`);
         }
 
         document.getElementById("txtObservaciones").value = "";
@@ -3337,6 +3463,16 @@
       await cargarMisReservaciones();
     }
 
+    function formatearHabitacionesReservaWeb(r) {
+      if (Array.isArray(r.habitacionesAsignadas) && r.habitacionesAsignadas.length > 1) {
+        const nums = r.habitacionesAsignadas
+          .map(rh => rh.habitacion?.numero || `#${rh.habitacionId}`)
+          .sort();
+        return `Habs. ${nums.join(", ")} (${nums.length}x)`;
+      }
+      return r.habitacion ? `Hab. ${r.habitacion.numero}` : `Hab. #${r.habitacionId}`;
+    }
+
     async function cargarMisReservaciones() {
       if (!clienteActual) return;
       let lista = [];
@@ -3380,7 +3516,7 @@
         const tr = document.createElement("tr");
         const f1 = new Date(r.fechaInicio).toLocaleDateString("es-CR");
         const f2 = new Date(r.fechaFin).toLocaleDateString("es-CR");
-        const hab = r.habitacion ? `Hab. ${r.habitacion.numero}` : `Hab. #${r.habitacionId}`;
+        const hab = formatearHabitacionesReservaWeb(r);
         const claseEstado = obtenerClaseEstado(r.estado);
         const estadoTexto = formatearEstado(r.estado);
         const monedaRes = detectarMonedaReserva(r);
@@ -3436,6 +3572,13 @@
       const salUsd = Math.max(0, convertirDesdeColones(salCrc, "USD"));
       const enUsd = monedaFacturacion === "USD";
 
+      const cantHabs = Array.isArray(r.habitacionesAsignadas) && r.habitacionesAsignadas.length > 0
+        ? r.habitacionesAsignadas.length
+        : (Number(r.cantidadHabitaciones) || 1);
+      const habTexto = Array.isArray(r.habitacionesAsignadas) && r.habitacionesAsignadas.length > 1
+        ? `Habs. ${r.habitacionesAsignadas.map(rh => rh.habitacion?.numero || `#${rh.habitacionId}`).sort().join(", ")} (${cantHabs}x)`
+        : (r.habitacion ? `Hab. ${r.habitacion.numero}${r.habitacion.piso ? ` (Piso ${r.habitacion.piso})` : ""}` : `Hab. #${r.habitacionId}`);
+
       return {
         numeroFactura: `FAC-${r.codigo}`,
         fechaEmision: new Date().toISOString(),
@@ -3444,7 +3587,8 @@
         clienteNombre: `${clienteActual?.nombres || ""} ${clienteActual?.apellidos || ""}`.trim(),
         clienteDocumento: clienteActual?.numeroDocumento || "",
         clienteEmail: clienteActual?.email || "",
-        habitacion: r.habitacion ? `Hab. ${r.habitacion.numero}${r.habitacion.piso ? ` (Piso ${r.habitacion.piso})` : ""}` : `Hab. #${r.habitacionId}`,
+        habitacion: habTexto,
+        cantidadHabitaciones: cantHabs,
         fechaInicio: r.fechaInicio,
         fechaFin: r.fechaFin,
         cantidadHuespedes: r.cantidadHuespedes,
@@ -3542,8 +3686,12 @@
         : `Conversión aplicada al facturar: reservación registrada en ${factura.monedaReserva} convertida a ${factura.monedaFacturacion} al tipo de cambio $1.00 USD = ${formatoColones(factura.tipoCambioUsd)}.`;
       document.getElementById("textoConversionFactura").textContent = textoConv;
 
+      const subLabel = Number(factura.cantidadHabitaciones || 1) > 1
+        ? `Subtotal Hospedaje (${factura.cantidadHabitaciones} habs.)`
+        : "Subtotal Hospedaje (base)";
+
       const filas = [
-        ["Subtotal Hospedaje (base)", formatoColones(factura.subtotalHospedajeCrc), formatoDolares(factura.subtotalHospedajeUsd), false],
+        [subLabel, formatoColones(factura.subtotalHospedajeCrc), formatoDolares(factura.subtotalHospedajeUsd), false],
         ["IVA Hospedaje (16%)", formatoColones(factura.ivaHospedajeCrc), formatoDolares(factura.ivaHospedajeUsd), false],
         ["Total Hospedaje", formatoColones(factura.hospedajeCrc), formatoDolares(factura.hospedajeUsd), false],
         ["Consumos de Restaurante", formatoColones(factura.consumosCrc), formatoDolares(factura.consumosUsd), false],
@@ -3720,8 +3868,12 @@
         txtLine("F2", 10, 456, 506, 0.98, 0.96, 0.92, "Dólares (USD)")
       ];
 
+      const subLabelLocal = Number(f.cantidadHabitaciones || 1) > 1
+        ? `Subtotal Hospedaje (${f.cantidadHabitaciones} habs.)`
+        : "Subtotal Hospedaje";
+
       const filas = [
-        ["Subtotal Hospedaje", f.subtotalHospedajeCrc, f.subtotalHospedajeUsd, false],
+        [subLabelLocal, f.subtotalHospedajeCrc, f.subtotalHospedajeUsd, false],
         ["IVA (16%)", f.ivaHospedajeCrc, f.ivaHospedajeUsd, false],
         ["Total Hospedaje", f.hospedajeCrc, f.hospedajeUsd, true],
         ["Consumos Restaurante", f.consumosCrc, f.consumosUsd, false],

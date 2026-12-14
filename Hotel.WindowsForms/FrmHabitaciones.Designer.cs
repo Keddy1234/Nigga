@@ -47,6 +47,7 @@ namespace Hotel.WindowsForms
             label9 = new Label();
             label10 = new Label();
             label11 = new Label();
+            lblCapacidadTipo = new Label();
             btnNuevo = new Button();
             btnGuardar = new Button();
             btnModificar = new Button();
@@ -56,6 +57,7 @@ namespace Hotel.WindowsForms
             colNumero = new DataGridViewTextBoxColumn();
             colPiso = new DataGridViewTextBoxColumn();
             colTipo = new DataGridViewTextBoxColumn();
+            colLimitePersonas = new DataGridViewTextBoxColumn();
             colEstado = new DataGridViewTextBoxColumn();
             colJacuzzi = new DataGridViewTextBoxColumn();
             colVistaMar = new DataGridViewTextBoxColumn();
@@ -267,6 +269,7 @@ namespace Hotel.WindowsForms
             // gbDatos
             // 
             gbDatos.BackColor = Color.FromArgb(224, 204, 170);
+            gbDatos.Controls.Add(lblCapacidadTipo);
             gbDatos.Controls.Add(chkVistaMar);
             gbDatos.Controls.Add(chkJacuzzi);
             gbDatos.Controls.Add(cmbEstado);
@@ -338,6 +341,17 @@ namespace Hotel.WindowsForms
             cmbTipo.Name = "cmbTipo";
             cmbTipo.Size = new Size(180, 23);
             cmbTipo.TabIndex = 5;
+            // 
+            // lblCapacidadTipo
+            // 
+            lblCapacidadTipo.AutoSize = true;
+            lblCapacidadTipo.Font = new Font("Georgia", 9F, FontStyle.Bold);
+            lblCapacidadTipo.ForeColor = Color.FromArgb(92, 58, 33);
+            lblCapacidadTipo.Location = new Point(594, 32);
+            lblCapacidadTipo.Name = "lblCapacidadTipo";
+            lblCapacidadTipo.Size = new Size(165, 15);
+            lblCapacidadTipo.TabIndex = 10;
+            lblCapacidadTipo.Text = "Límite: Máx. 2 pers./hab.";
             // 
             // label11
             // 
@@ -434,7 +448,7 @@ namespace Hotel.WindowsForms
             dgvHabitaciones.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvHabitaciones.BackgroundColor = Color.FromArgb(245, 232, 208);
             dgvHabitaciones.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
-            dgvHabitaciones.Columns.AddRange(new DataGridViewColumn[] { colId, colNumero, colPiso, colTipo, colEstado, colJacuzzi, colVistaMar });
+            dgvHabitaciones.Columns.AddRange(new DataGridViewColumn[] { colId, colNumero, colPiso, colTipo, colLimitePersonas, colEstado, colJacuzzi, colVistaMar });
             dgvHabitaciones.GridColor = Color.FromArgb(140, 105, 70);
             dgvHabitaciones.Location = new Point(18, 192);
             dgvHabitaciones.Name = "dgvHabitaciones";
@@ -467,6 +481,12 @@ namespace Hotel.WindowsForms
             colTipo.HeaderText = "Tipo";
             colTipo.Name = "colTipo";
             colTipo.ReadOnly = true;
+            // 
+            // colLimitePersonas
+            // 
+            colLimitePersonas.HeaderText = "Límite Pers.";
+            colLimitePersonas.Name = "colLimitePersonas";
+            colLimitePersonas.ReadOnly = true;
             // 
             // colEstado
             // 
@@ -541,6 +561,7 @@ namespace Hotel.WindowsForms
         private Label label9;
         private Label label10;
         private Label label11;
+        private Label lblCapacidadTipo;
         private Button btnNuevo;
         private Button btnGuardar;
         private Button btnModificar;
@@ -550,6 +571,7 @@ namespace Hotel.WindowsForms
         private DataGridViewTextBoxColumn colNumero;
         private DataGridViewTextBoxColumn colPiso;
         private DataGridViewTextBoxColumn colTipo;
+        private DataGridViewTextBoxColumn colLimitePersonas;
         private DataGridViewTextBoxColumn colEstado;
         private DataGridViewTextBoxColumn colJacuzzi;
         private DataGridViewTextBoxColumn colVistaMar;

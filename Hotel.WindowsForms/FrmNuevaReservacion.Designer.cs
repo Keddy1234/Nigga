@@ -39,6 +39,15 @@ namespace Hotel.WindowsForms
             colHabPrecio = new DataGridViewTextBoxColumn();
             label1 = new Label();
             label2 = new Label();
+            gbMultiHabitacion = new GroupBox();
+            lblCantHab = new Label();
+            nudCantidadHabitaciones = new NumericUpDown();
+            lblDisponiblesTipo = new Label();
+            lblLimitePorHab = new Label();
+            lblLimiteTotal = new Label();
+            lblHabsAsignadasTitulo = new Label();
+            txtHabitacionesAsignadas = new TextBox();
+            lblResumenHabitaciones = new Label();
             tabCliente = new TabPage();
             gbCliente = new GroupBox();
             cmbTipoDocumento = new ComboBox();
@@ -87,6 +96,8 @@ namespace Hotel.WindowsForms
             btnConfirmar = new Button();
             tabAsistente.SuspendLayout();
             tabFechas.SuspendLayout();
+            gbMultiHabitacion.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)nudCantidadHabitaciones).BeginInit();
             ((System.ComponentModel.ISupportInitialize)nudHuespedes).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvDisponibles).BeginInit();
             tabCliente.SuspendLayout();
@@ -110,6 +121,7 @@ namespace Hotel.WindowsForms
             // tabFechas
             // 
             tabFechas.BackColor = Color.FromArgb(236, 220, 192);
+            tabFechas.Controls.Add(gbMultiHabitacion);
             tabFechas.Controls.Add(txtDescripcionHabitacion);
             tabFechas.Controls.Add(lblPreciosInfo);
             tabFechas.Controls.Add(cmbHabitacion);
@@ -296,9 +308,101 @@ namespace Hotel.WindowsForms
             // 
             // colHabCapacidad
             // 
-            colHabCapacidad.HeaderText = "Capacidad";
+            colHabCapacidad.HeaderText = "Límite Pers.";
             colHabCapacidad.Name = "colHabCapacidad";
             colHabCapacidad.ReadOnly = true;
+            // 
+            // gbMultiHabitacion
+            // 
+            gbMultiHabitacion.BackColor = Color.FromArgb(224, 204, 170);
+            gbMultiHabitacion.Controls.Add(txtHabitacionesAsignadas);
+            gbMultiHabitacion.Controls.Add(lblHabsAsignadasTitulo);
+            gbMultiHabitacion.Controls.Add(lblLimiteTotal);
+            gbMultiHabitacion.Controls.Add(lblLimitePorHab);
+            gbMultiHabitacion.Controls.Add(lblDisponiblesTipo);
+            gbMultiHabitacion.Controls.Add(nudCantidadHabitaciones);
+            gbMultiHabitacion.Controls.Add(lblCantHab);
+            gbMultiHabitacion.Location = new Point(18, 200);
+            gbMultiHabitacion.Name = "gbMultiHabitacion";
+            gbMultiHabitacion.Size = new Size(236, 206);
+            gbMultiHabitacion.TabIndex = 13;
+            gbMultiHabitacion.TabStop = false;
+            gbMultiHabitacion.Text = "Varias habitaciones (1 factura)";
+            // 
+            // lblCantHab
+            // 
+            lblCantHab.AutoSize = true;
+            lblCantHab.Location = new Point(10, 24);
+            lblCantHab.Name = "lblCantHab";
+            lblCantHab.Size = new Size(76, 15);
+            lblCantHab.TabIndex = 0;
+            lblCantHab.Text = "Cant. habs.:";
+            // 
+            // nudCantidadHabitaciones
+            // 
+            nudCantidadHabitaciones.BackColor = Color.FromArgb(250, 242, 226);
+            nudCantidadHabitaciones.Location = new Point(98, 21);
+            nudCantidadHabitaciones.Maximum = new decimal(new int[] { 20, 0, 0, 0 });
+            nudCantidadHabitaciones.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            nudCantidadHabitaciones.Name = "nudCantidadHabitaciones";
+            nudCantidadHabitaciones.Size = new Size(56, 23);
+            nudCantidadHabitaciones.TabIndex = 1;
+            nudCantidadHabitaciones.Value = new decimal(new int[] { 1, 0, 0, 0 });
+            // 
+            // lblDisponiblesTipo
+            // 
+            lblDisponiblesTipo.AutoSize = true;
+            lblDisponiblesTipo.Font = new Font("Georgia", 8.5F, FontStyle.Bold);
+            lblDisponiblesTipo.ForeColor = Color.FromArgb(92, 58, 33);
+            lblDisponiblesTipo.Location = new Point(160, 24);
+            lblDisponiblesTipo.Name = "lblDisponiblesTipo";
+            lblDisponiblesTipo.Size = new Size(54, 15);
+            lblDisponiblesTipo.TabIndex = 2;
+            lblDisponiblesTipo.Text = "Disp: 0";
+            // 
+            // lblLimitePorHab
+            // 
+            lblLimitePorHab.AutoSize = true;
+            lblLimitePorHab.Font = new Font("Georgia", 8.5F, FontStyle.Bold);
+            lblLimitePorHab.ForeColor = Color.FromArgb(92, 58, 33);
+            lblLimitePorHab.Location = new Point(10, 54);
+            lblLimitePorHab.Name = "lblLimitePorHab";
+            lblLimitePorHab.Size = new Size(165, 15);
+            lblLimitePorHab.TabIndex = 3;
+            lblLimitePorHab.Text = "Límite x hab.: Máx. 2 pers.";
+            // 
+            // lblLimiteTotal
+            // 
+            lblLimiteTotal.AutoSize = true;
+            lblLimiteTotal.Font = new Font("Georgia", 8.5F, FontStyle.Bold);
+            lblLimiteTotal.ForeColor = Color.FromArgb(58, 102, 52);
+            lblLimiteTotal.Location = new Point(10, 76);
+            lblLimiteTotal.Name = "lblLimiteTotal";
+            lblLimiteTotal.Size = new Size(185, 15);
+            lblLimiteTotal.TabIndex = 4;
+            lblLimiteTotal.Text = "Capacidad total: Máx. 2 pers.";
+            // 
+            // lblHabsAsignadasTitulo
+            // 
+            lblHabsAsignadasTitulo.AutoSize = true;
+            lblHabsAsignadasTitulo.Font = new Font("Georgia", 8.25F);
+            lblHabsAsignadasTitulo.Location = new Point(10, 100);
+            lblHabsAsignadasTitulo.Name = "lblHabsAsignadasTitulo";
+            lblHabsAsignadasTitulo.Size = new Size(202, 14);
+            lblHabsAsignadasTitulo.TabIndex = 5;
+            lblHabsAsignadasTitulo.Text = "Habitaciones incluidas (mismo tipo):";
+            // 
+            // txtHabitacionesAsignadas
+            // 
+            txtHabitacionesAsignadas.BackColor = Color.FromArgb(245, 232, 208);
+            txtHabitacionesAsignadas.Location = new Point(10, 120);
+            txtHabitacionesAsignadas.Multiline = true;
+            txtHabitacionesAsignadas.Name = "txtHabitacionesAsignadas";
+            txtHabitacionesAsignadas.ReadOnly = true;
+            txtHabitacionesAsignadas.ScrollBars = ScrollBars.Vertical;
+            txtHabitacionesAsignadas.Size = new Size(216, 74);
+            txtHabitacionesAsignadas.TabIndex = 6;
+            txtHabitacionesAsignadas.Text = "Seleccione 1 o más habitaciones del mismo tipo.";
             // 
             // colHabPrecio
             // 
@@ -492,6 +596,7 @@ namespace Hotel.WindowsForms
             // gbCotizacion
             // 
             gbCotizacion.BackColor = Color.FromArgb(224, 204, 170);
+            gbCotizacion.Controls.Add(lblResumenHabitaciones);
             gbCotizacion.Controls.Add(lblAnticipo);
             gbCotizacion.Controls.Add(label17);
             gbCotizacion.Controls.Add(lblTotal);
@@ -510,7 +615,7 @@ namespace Hotel.WindowsForms
             gbCotizacion.Controls.Add(label10);
             gbCotizacion.Location = new Point(20, 20);
             gbCotizacion.Name = "gbCotizacion";
-            gbCotizacion.Size = new Size(430, 340);
+            gbCotizacion.Size = new Size(430, 380);
             gbCotizacion.TabIndex = 0;
             gbCotizacion.TabStop = false;
             gbCotizacion.Text = "Resumen de Costos";
@@ -527,7 +632,7 @@ namespace Hotel.WindowsForms
             gbPlanPago.Controls.Add(lblMonedaReserva);
             gbPlanPago.Location = new Point(468, 20);
             gbPlanPago.Name = "gbPlanPago";
-            gbPlanPago.Size = new Size(348, 340);
+            gbPlanPago.Size = new Size(348, 380);
             gbPlanPago.TabIndex = 1;
             gbPlanPago.TabStop = false;
             gbPlanPago.Text = "Modalidad de Pago";
@@ -762,6 +867,18 @@ namespace Hotel.WindowsForms
             lblAnticipo.TabIndex = 15;
             lblAnticipo.Text = "0.00";
             // 
+            // lblResumenHabitaciones
+            // 
+            lblResumenHabitaciones.AutoSize = true;
+            lblResumenHabitaciones.Font = new Font("Georgia", 8.5F, FontStyle.Bold);
+            lblResumenHabitaciones.ForeColor = Color.FromArgb(92, 58, 33);
+            lblResumenHabitaciones.Location = new Point(28, 316);
+            lblResumenHabitaciones.MaximumSize = new Size(380, 56);
+            lblResumenHabitaciones.Name = "lblResumenHabitaciones";
+            lblResumenHabitaciones.Size = new Size(192, 15);
+            lblResumenHabitaciones.TabIndex = 16;
+            lblResumenHabitaciones.Text = "Habitaciones (1 sola factura): -";
+            // 
             // btnAnterior
             // 
             btnAnterior.BackColor = Color.FromArgb(92, 58, 33);
@@ -819,6 +936,9 @@ namespace Hotel.WindowsForms
             tabAsistente.ResumeLayout(false);
             tabFechas.ResumeLayout(false);
             tabFechas.PerformLayout();
+            gbMultiHabitacion.ResumeLayout(false);
+            gbMultiHabitacion.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)nudCantidadHabitaciones).EndInit();
             ((System.ComponentModel.ISupportInitialize)nudHuespedes).EndInit();
             ((System.ComponentModel.ISupportInitialize)dgvDisponibles).EndInit();
             tabCliente.ResumeLayout(false);
@@ -902,5 +1022,14 @@ namespace Hotel.WindowsForms
         private Button btnAnterior;
         private Button btnSiguiente;
         private Button btnConfirmar;
+        private GroupBox gbMultiHabitacion;
+        private Label lblCantHab;
+        private NumericUpDown nudCantidadHabitaciones;
+        private Label lblDisponiblesTipo;
+        private Label lblLimitePorHab;
+        private Label lblLimiteTotal;
+        private Label lblHabsAsignadasTitulo;
+        private TextBox txtHabitacionesAsignadas;
+        private Label lblResumenHabitaciones;
     }
 }

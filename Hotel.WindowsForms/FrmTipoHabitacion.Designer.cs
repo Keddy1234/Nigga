@@ -32,6 +32,8 @@ namespace Hotel.WindowsForms
             label5 = new Label();
             lblPrecioAdulto = new Label();
             lblPrecioNino = new Label();
+            lblLimitePersonas = new Label();
+            txtLimitePersonas = new TextBox();
             btnNuevo = new Button();
             btnGuardar = new Button();
             btnModificar = new Button();
@@ -42,6 +44,7 @@ namespace Hotel.WindowsForms
             colDescripcion = new DataGridViewTextBoxColumn();
             colAdultos = new DataGridViewTextBoxColumn();
             colNinos = new DataGridViewTextBoxColumn();
+            colLimitePersonas = new DataGridViewTextBoxColumn();
             colPrecio = new DataGridViewTextBoxColumn();
             gbDatos.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)nudPrecioBase).BeginInit();
@@ -51,6 +54,8 @@ namespace Hotel.WindowsForms
             // gbDatos
             // 
             gbDatos.BackColor = Color.FromArgb(224, 204, 170);
+            gbDatos.Controls.Add(txtLimitePersonas);
+            gbDatos.Controls.Add(lblLimitePersonas);
             gbDatos.Controls.Add(txtPrecioNino);
             gbDatos.Controls.Add(lblPrecioNino);
             gbDatos.Controls.Add(txtPrecioAdulto);
@@ -159,16 +164,16 @@ namespace Hotel.WindowsForms
             // txtPrecioAdulto
             // 
             txtPrecioAdulto.BackColor = Color.FromArgb(245, 232, 208);
-            txtPrecioAdulto.Location = new Point(106, 65);
+            txtPrecioAdulto.Location = new Point(104, 65);
             txtPrecioAdulto.Name = "txtPrecioAdulto";
             txtPrecioAdulto.ReadOnly = true;
-            txtPrecioAdulto.Size = new Size(210, 21);
+            txtPrecioAdulto.Size = new Size(155, 21);
             txtPrecioAdulto.TabIndex = 9;
             // 
             // lblPrecioNino
             // 
             lblPrecioNino.AutoSize = true;
-            lblPrecioNino.Location = new Point(336, 68);
+            lblPrecioNino.Location = new Point(272, 68);
             lblPrecioNino.Name = "lblPrecioNino";
             lblPrecioNino.Size = new Size(74, 15);
             lblPrecioNino.TabIndex = 10;
@@ -177,11 +182,30 @@ namespace Hotel.WindowsForms
             // txtPrecioNino
             // 
             txtPrecioNino.BackColor = Color.FromArgb(245, 232, 208);
-            txtPrecioNino.Location = new Point(416, 65);
+            txtPrecioNino.Location = new Point(350, 65);
             txtPrecioNino.Name = "txtPrecioNino";
             txtPrecioNino.ReadOnly = true;
-            txtPrecioNino.Size = new Size(210, 21);
+            txtPrecioNino.Size = new Size(155, 21);
             txtPrecioNino.TabIndex = 11;
+            // 
+            // lblLimitePersonas
+            // 
+            lblLimitePersonas.AutoSize = true;
+            lblLimitePersonas.Location = new Point(518, 68);
+            lblLimitePersonas.Name = "lblLimitePersonas";
+            lblLimitePersonas.Size = new Size(78, 15);
+            lblLimitePersonas.TabIndex = 12;
+            lblLimitePersonas.Text = "Límite Pers.:";
+            // 
+            // txtLimitePersonas
+            // 
+            txtLimitePersonas.BackColor = Color.FromArgb(245, 232, 208);
+            txtLimitePersonas.Font = new Font("Georgia", 9F, FontStyle.Bold);
+            txtLimitePersonas.Location = new Point(604, 65);
+            txtLimitePersonas.Name = "txtLimitePersonas";
+            txtLimitePersonas.ReadOnly = true;
+            txtLimitePersonas.Size = new Size(138, 21);
+            txtLimitePersonas.TabIndex = 13;
             // 
             // label2
             // 
@@ -259,7 +283,7 @@ namespace Hotel.WindowsForms
             dgvTipos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvTipos.BackgroundColor = Color.FromArgb(245, 232, 208);
             dgvTipos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
-            dgvTipos.Columns.AddRange(new DataGridViewColumn[] { colId, colNombre, colDescripcion, colAdultos, colNinos, colPrecio });
+            dgvTipos.Columns.AddRange(new DataGridViewColumn[] { colId, colNombre, colDescripcion, colAdultos, colNinos, colLimitePersonas, colPrecio });
             dgvTipos.GridColor = Color.FromArgb(140, 105, 70);
             dgvTipos.Location = new Point(20, 208);
             dgvTipos.Name = "dgvTipos";
@@ -298,6 +322,12 @@ namespace Hotel.WindowsForms
             colNinos.HeaderText = "Niños";
             colNinos.Name = "colNinos";
             colNinos.ReadOnly = true;
+            // 
+            // colLimitePersonas
+            // 
+            colLimitePersonas.HeaderText = "Límite Pers.";
+            colLimitePersonas.Name = "colLimitePersonas";
+            colLimitePersonas.ReadOnly = true;
             // 
             // colPrecio
             // 
@@ -346,6 +376,8 @@ namespace Hotel.WindowsForms
         private Label label5;
         private Label lblPrecioAdulto;
         private Label lblPrecioNino;
+        private Label lblLimitePersonas;
+        private TextBox txtLimitePersonas;
         private Button btnNuevo;
         private Button btnGuardar;
         private Button btnModificar;
@@ -356,6 +388,7 @@ namespace Hotel.WindowsForms
         private DataGridViewTextBoxColumn colDescripcion;
         private DataGridViewTextBoxColumn colAdultos;
         private DataGridViewTextBoxColumn colNinos;
+        private DataGridViewTextBoxColumn colLimitePersonas;
         private DataGridViewTextBoxColumn colPrecio;
     }
 }

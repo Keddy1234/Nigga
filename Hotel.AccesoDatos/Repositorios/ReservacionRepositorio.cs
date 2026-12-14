@@ -18,22 +18,27 @@ public class ReservacionRepositorio : Repositorio<Reservacion>, IReservacionRepo
         => _db.Reservaciones
             .Include(r => r.Cliente)
             .Include(r => r.Habitacion).ThenInclude(h => h!.TipoHabitacion)
+            .Include(r => r.HabitacionesAsignadas).ThenInclude(rh => rh.Habitacion).ThenInclude(h => h!.TipoHabitacion)
             .FirstOrDefaultAsync(r => r.Id == id);
 
     public Task<Reservacion?> ObtenerPorCodigoAsync(string codigo)
         => _db.Reservaciones
             .Include(r => r.Cliente)
             .Include(r => r.Habitacion).ThenInclude(h => h!.TipoHabitacion)
+            .Include(r => r.HabitacionesAsignadas).ThenInclude(rh => rh.Habitacion).ThenInclude(h => h!.TipoHabitacion)
             .FirstOrDefaultAsync(r => r.Codigo == codigo);
 
     public async Task<List<Reservacion>> BuscarAsync(FiltroReservacionDto f)
     {
         IQueryable<Reservacion> q = _db.Reservaciones.AsNoTracking()
             .Include(r => r.Cliente)
-            .Include(r => r.Habitacion);
+            .Include(r => r.Habitacion).ThenInclude(h => h!.TipoHabitacion)
+            .Include(r => r.HabitacionesAsignadas).ThenInclude(rh => rh.Habitacion).ThenInclude(h => h!.TipoHabitacion);
 
         if (f.ClienteId.HasValue) q = q.Where(r => r.ClienteId == f.ClienteId);
-        if (f.HabitacionId.HasValue) q = q.Where(r => r.HabitacionId == f.HabitacionId);
+        if (f.HabitacionId.HasValue)
+            q = q.Where(r => r.HabitacionId == f.HabitacionId
+                          || r.HabitacionesAsignadas.Any(rh => rh.HabitacionId == f.HabitacionId));
         if (f.Desde.HasValue) q = q.Where(r => r.FechaFin > f.Desde);
         if (f.Hasta.HasValue) q = q.Where(r => r.FechaInicio < f.Hasta);
         if (f.Estado.HasValue) q = q.Where(r => r.Estado == f.Estado);
@@ -44,21 +49,24 @@ public class ReservacionRepositorio : Repositorio<Reservacion>, IReservacionRepo
     public Task<List<Reservacion>> ListarActivasPorDocumentoAsync(string numeroDocumento)
         => _db.Reservaciones.AsNoTracking()
             .Include(r => r.Cliente)
-            .Include(r => r.Habitacion)
+            .Include(r => r.Habitacion).ThenInclude(h => h!.TipoHabitacion)
+            .Include(r => r.HabitacionesAsignadas).ThenInclude(rh => rh.Habitacion).ThenInclude(h => h!.TipoHabitacion)
             .Where(r => r.Cliente!.NumeroDocumento == numeroDocumento && Activas.Contains(r.Estado))
             .OrderBy(r => r.FechaInicio)
             .ToListAsync();
 
     // nuevaEntrada < salidaExistente && nuevaSalida > entradaExistente
     public Task<bool> ExisteTraslapeAsync(int habitacionId, DateTime entrada, DateTime salida, int? excluirId = null)
-        => _db.Reservaciones.AnyAsync(r => r.HabitacionId == habitacionId
-                                       && r.Id != excluirId
+        => _db.Reservaciones.AnyAsync(r => r.Id != excluirId
                                        && Activas.Contains(r.Estado)
                                        && entrada < r.FechaFin
-                                       && salida > r.FechaInicio);
+                                       && salida > r.FechaInicio
+                                       && (r.HabitacionId == habitacionId
+                                           || r.HabitacionesAsignadas.Any(rh => rh.HabitacionId == habitacionId)));
 
     public Task<List<Reservacion>> ListarQueCruzanAsync(DateTime desde, DateTime hasta)
         => _db.Reservaciones.AsNoTracking()
+            .Include(r => r.HabitacionesAsignadas)
             .Where(r => Activas.Contains(r.Estado) || r.Estado == EstadoReservacion.Completada)
             .Where(r => r.FechaInicio < hasta && r.FechaFin > desde)
             .ToListAsync();

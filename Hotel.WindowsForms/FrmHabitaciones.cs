@@ -49,6 +49,7 @@ namespace Hotel.WindowsForms
             btnConsultarMapa.Click += async (s, e) => await RenderizarMapaAsync();
             dtpDesde.ValueChanged += async (s, e) => await RenderizarMapaAsync();
             dtpHasta.ValueChanged += async (s, e) => await RenderizarMapaAsync();
+            cmbTipo.SelectedIndexChanged += (_, _) => ActualizarEtiquetaLimiteTipo();
             btnNuevo.Click += (s, e) => Limpiar();
             btnGuardar.Click += async (s, e) => await GuardarAsync();
             btnModificar.Click += async (s, e) => await ModificarAsync();
@@ -80,8 +81,28 @@ namespace Hotel.WindowsForms
             cmbTipo.ValueMember = "Id";
             if (cmbEstado.SelectedIndex < 0) cmbEstado.SelectedIndex = 0;
 
+            ActualizarEtiquetaLimiteTipo();
             RefrescarTabla();
             await RenderizarMapaAsync();
+        }
+
+        private int ObtenerCapacidadTipo(int tipoId)
+        {
+            var tipo = _tipos.FirstOrDefault(t => t.Id == tipoId);
+            return tipo != null ? Math.Max(1, tipo.CapacidadTotal) : CatalogoLocal.CapacidadTipo(tipoId);
+        }
+
+        private void ActualizarEtiquetaLimiteTipo()
+        {
+            if (TemaAdminRustico.EstaCerradoODispuesto(this, lblCapacidadTipo, cmbTipo)) return;
+
+            int cap = 2;
+            if (cmbTipo.SelectedItem is TipoHabitacion seleccionado)
+                cap = Math.Max(1, seleccionado.CapacidadTotal);
+            else if (cmbTipo.SelectedValue is int tipoId)
+                cap = ObtenerCapacidadTipo(tipoId);
+
+            lblCapacidadTipo.Text = $"Límite: Máx. {cap} pers./hab.";
         }
 
         /// <summary>
@@ -102,7 +123,7 @@ namespace Hotel.WindowsForms
             DateTime fin = hasta.Date > ini ? hasta.Date : ini.AddDays(1);
 
             var activas = reservaciones
-                .Where(r => r.HabitacionId == hab.Id
+                .Where(r => r.ObtenerHabitacionIds().Contains(hab.Id)
                          && r.Estado is EstadoReservacion.PendientePago or EstadoReservacion.Confirmada or EstadoReservacion.EnCurso
                          && ini < r.FechaFin.Date
                          && fin > r.FechaInicio.Date)
@@ -158,6 +179,9 @@ namespace Hotel.WindowsForms
                 string nombreTipo = h.TipoHabitacion?.Nombre
                     ?? _tipos.FirstOrDefault(t => t.Id == h.TipoHabitacionId)?.Nombre
                     ?? "";
+                int capTipo = h.TipoHabitacion != null
+                    ? Math.Max(1, h.TipoHabitacion.CapacidadTotal)
+                    : ObtenerCapacidadTipo(h.TipoHabitacionId);
 
                 var estadoRango = CalcularEstadoEnRango(h, _reservaciones, desde, hasta, out var resSolapada);
                 string detalleLinea = resSolapada != null
@@ -166,14 +190,14 @@ namespace Hotel.WindowsForms
 
                 var btn = new Button
                 {
-                    Width = 148,
-                    Height = 96,
+                    Width = 158,
+                    Height = 102,
                     Margin = new Padding(8),
                     FlatStyle = FlatStyle.Flat,
                     ForeColor = Color.FromArgb(245, 232, 208),
                     BackColor = ObtenerColorEstado(estadoRango),
-                    Font = new Font("Georgia", 8.5F, FontStyle.Bold),
-                    Text = $"Hab. {h.Numero} (Piso {h.Piso})\n{nombreTipo}\n{detalleLinea}",
+                    Font = new Font("Georgia", 8.4F, FontStyle.Bold),
+                    Text = $"Hab. {h.Numero} (Piso {h.Piso})\n{nombreTipo} · Máx. {capTipo}\n{detalleLinea}",
                     Tag = h
                 };
                 btn.FlatAppearance.BorderColor = Color.FromArgb(46, 31, 20);
@@ -219,12 +243,16 @@ namespace Hotel.WindowsForms
                 string tipo = h.TipoHabitacion?.Nombre
                     ?? _tipos.FirstOrDefault(t => t.Id == h.TipoHabitacionId)?.Nombre
                     ?? h.TipoHabitacionId.ToString();
+                int cap = h.TipoHabitacion != null
+                    ? Math.Max(1, h.TipoHabitacion.CapacidadTotal)
+                    : ObtenerCapacidadTipo(h.TipoHabitacionId);
 
                 dgvHabitaciones.Rows.Add(
                     h.Id,
                     h.Numero,
                     h.Piso,
                     tipo,
+                    $"Máx. {cap} pers.",
                     h.EstadoOperativo.ToString(),
                     h.TieneJacuzzi ? "Sí" : "No",
                     h.TieneVistaMar ? "Sí" : "No");

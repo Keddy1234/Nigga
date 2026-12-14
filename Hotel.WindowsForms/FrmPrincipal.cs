@@ -220,7 +220,7 @@ namespace Hotel.WindowsForms
                 foreach (var r in reservaciones.Take(20))
                 {
                     string cliente = r.Cliente != null ? $"{r.Cliente.Nombres} {r.Cliente.Apellidos}" : r.ClienteId.ToString();
-                    string hab = r.Habitacion != null ? r.Habitacion.Numero : r.HabitacionId.ToString();
+                    string hab = r.ResumenHabitaciones();
                     dgvLlegadasHoy.Rows.Add(r.Codigo, cliente, hab, r.FechaInicio.ToString("dd/MM/yyyy"), r.Estado.ToString());
                 }
             }
@@ -254,7 +254,7 @@ namespace Hotel.WindowsForms
             foreach (var r in reservas)
             {
                 string cli = r.Cliente?.NombreCompleto ?? $"Cliente #{r.ClienteId}";
-                string hab = r.Habitacion?.Numero ?? r.HabitacionId.ToString();
+                string hab = r.ResumenHabitaciones();
                 dgvLlegadasHoy.Rows.Add(r.Codigo, cli, hab, r.FechaInicio.ToString("dd/MM/yyyy"), r.Estado.ToString());
             }
         }

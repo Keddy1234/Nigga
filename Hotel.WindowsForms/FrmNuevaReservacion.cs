@@ -15,6 +15,7 @@ namespace Hotel.WindowsForms
         private bool _sincronizando;
         private decimal _ultimoTotalCotizado;
         private CotizacionDto? _ultimaCotizacion;
+        private string? _ultimoTipoAplicado;
 
         private sealed record InfoTarifaTipo(
             string Nombre,
@@ -97,6 +98,9 @@ namespace Hotel.WindowsForms
             cmbTipoHabitacion.SelectedIndexChanged += async (s, e) =>
             {
                 if (_sincronizando) return;
+                _sincronizando = true;
+                nudCantidadHabitaciones.Value = 1;
+                _sincronizando = false;
                 AplicarPresetSegunTipo(cmbTipoHabitacion.Text, cambiarHuespedes: true);
                 await BuscarDisponiblesAsync();
             };
@@ -109,7 +113,16 @@ namespace Hotel.WindowsForms
                     SincronizarSeleccionTabla(habId);
                     var hab = _disponibles.FirstOrDefault(x => x.Id == habId);
                     if (hab != null)
-                        AplicarPresetSegunTipo(hab.Tipo, cambiarHuespedes: true);
+                    {
+                        bool cambioTipo = !string.Equals(hab.Tipo, _ultimoTipoAplicado, StringComparison.OrdinalIgnoreCase);
+                        if (cambioTipo)
+                        {
+                            _sincronizando = true;
+                            nudCantidadHabitaciones.Value = 1;
+                            _sincronizando = false;
+                        }
+                        ActualizarPanelMultiHabitacion(cambiarHuespedes: cambioTipo);
+                    }
                 }
             };
 
@@ -123,18 +136,33 @@ namespace Hotel.WindowsForms
 
                 var hab = _disponibles.FirstOrDefault(x => x.Id == id);
                 if (hab != null)
-                    AplicarPresetSegunTipo(hab.Tipo, cambiarHuespedes: false);
+                {
+                    bool cambioTipo = !string.Equals(hab.Tipo, _ultimoTipoAplicado, StringComparison.OrdinalIgnoreCase);
+                    if (cambioTipo)
+                    {
+                        _sincronizando = true;
+                        nudCantidadHabitaciones.Value = 1;
+                        _sincronizando = false;
+                    }
+                    ActualizarPanelMultiHabitacion(cambiarHuespedes: cambioTipo);
+                }
+            };
+
+            nudCantidadHabitaciones.ValueChanged += (s, e) =>
+            {
+                if (_sincronizando) return;
+                ActualizarPanelMultiHabitacion(cambiarHuespedes: false);
             };
 
             cmbAdultos.SelectedIndexChanged += (s, e) =>
             {
                 if (_sincronizando) return;
                 string tipo = ObtenerTipoSeleccionadoActual();
-                int maxCap = ObtenerCapacidadMaxima(tipo);
-                int adultos = cmbAdultos.SelectedItem is int a ? Math.Clamp(a, 1, maxCap) : 1;
+                int maxTotal = ObtenerCapacidadMaximaTotal(tipo);
+                int adultos = cmbAdultos.SelectedItem is int a ? Math.Clamp(a, 1, maxTotal) : 1;
                 int ninosPrev = cmbNinos.SelectedItem is int n ? n : 0;
                 _sincronizando = true;
-                ReconstruirComboNinos(maxCap, adultos, ninosPrev);
+                ReconstruirComboNinos(maxTotal, adultos, ninosPrev);
                 _sincronizando = false;
                 ActualizarResumenPreciosYDescripcion(tipo);
             };
@@ -216,6 +244,75 @@ namespace Hotel.WindowsForms
             return Math.Max(1, capTotal);
         }
 
+        private int ObtenerCantidadHabitaciones()
+            => Math.Max(1, (int)nudCantidadHabitaciones.Value);
+
+        private int ObtenerCapacidadMaximaTotal(string? nombreTipo)
+            => ObtenerCapacidadMaxima(nombreTipo) * ObtenerCantidadHabitaciones();
+
+        private List<HabitacionDisponibleDto> ObtenerDisponiblesMismoTipo()
+        {
+            var principal = HabitacionSeleccionada();
+            if (principal == null)
+                return new List<HabitacionDisponibleDto>();
+
+            return _disponibles
+                .Where(h => h.Tipo.Equals(principal.Tipo, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(h => h.Id == principal.Id ? 0 : 1)
+                .ThenBy(h => h.Piso)
+                .ThenBy(h => h.Numero)
+                .ToList();
+        }
+
+        private List<HabitacionDisponibleDto> ObtenerHabitacionesSeleccionadas()
+            => ObtenerDisponiblesMismoTipo().Take(ObtenerCantidadHabitaciones()).ToList();
+
+        private void ActualizarPanelMultiHabitacion(bool cambiarHuespedes)
+        {
+            var mismoTipo = ObtenerDisponiblesMismoTipo();
+            int disp = mismoTipo.Count;
+            int maxPermitido = Math.Max(1, disp);
+
+            _sincronizando = true;
+            nudCantidadHabitaciones.Maximum = maxPermitido;
+            int cantActual = (int)nudCantidadHabitaciones.Value;
+            if (cantActual < 1 || cantActual > maxPermitido)
+                nudCantidadHabitaciones.Value = Math.Clamp(cantActual, 1, maxPermitido);
+            nudCantidadHabitaciones.Enabled = disp > 1;
+            _sincronizando = false;
+
+            lblDisponiblesTipo.Text = $"Disp: {disp}";
+
+            string tipo = ObtenerTipoSeleccionadoActual();
+            int maxPorHab = ObtenerCapacidadMaxima(tipo);
+            int cantHab = ObtenerCantidadHabitaciones();
+            int maxTotal = maxPorHab * cantHab;
+
+            AplicarPresetSegunTipo(tipo, cambiarHuespedes);
+
+            lblLimitePorHab.Text = $"Límite x hab.: Máx. {maxPorHab} pers.";
+            lblLimiteTotal.Text = $"Capacidad total: Máx. {maxTotal} pers.";
+
+            if (disp == 0)
+            {
+                txtHabitacionesAsignadas.Text = "Sin habitaciones disponibles para estas fechas.";
+            }
+            else if (cantHab == 1)
+            {
+                var h = mismoTipo[0];
+                txtHabitacionesAsignadas.Text = $"1 habitación ({h.Tipo}):\r\nHab. {h.Numero} (Piso {h.Piso})\r\nMáx. {maxPorHab} pers./hab.";
+            }
+            else
+            {
+                var seleccionadas = mismoTipo.Take(cantHab).ToList();
+                string nums = string.Join(", ", seleccionadas.Select(x => x.Numero));
+                txtHabitacionesAsignadas.Text =
+                    $"{seleccionadas.Count} habitaciones ({seleccionadas[0].Tipo}) en 1 sola factura:\r\n" +
+                    $"Habs. {nums}\r\n" +
+                    $"Capacidad combinada: hasta {maxTotal} personas ({maxPorHab} x hab.).";
+            }
+        }
+
         private void ReconstruirComboNinos(int maxCapacidad, int adultos, int ninosDeseados)
         {
             int maxNinos = Math.Max(0, maxCapacidad - adultos);
@@ -227,7 +324,8 @@ namespace Hotel.WindowsForms
         private void AplicarPresetSegunTipo(string? nombreTipo, bool cambiarHuespedes)
         {
             var info = BuscarInfoTarifa(nombreTipo);
-            int maxCapacidad = ObtenerCapacidadMaxima(info.Nombre);
+            _ultimoTipoAplicado = info.Nombre;
+            int maxCapacidad = ObtenerCapacidadMaximaTotal(info.Nombre);
             nudHuespedes.Maximum = maxCapacidad;
 
             int adActual = cambiarHuespedes
@@ -264,7 +362,8 @@ namespace Hotel.WindowsForms
         {
             var info = BuscarInfoTarifa(nombreTipo);
             var tipoEntidad = _tipos.FirstOrDefault(t => t.Nombre.Equals(info.Nombre, StringComparison.OrdinalIgnoreCase));
-            int maxCapacidad = Math.Max(1, tipoEntidad?.CapacidadTotal ?? (info.AdultosBase + info.NinosBase));
+            int maxPorHab = Math.Max(1, tipoEntidad?.CapacidadTotal ?? (info.AdultosBase + info.NinosBase));
+            int maxCapacidad = maxPorHab * ObtenerCantidadHabitaciones();
             nudHuespedes.Maximum = maxCapacidad;
 
             int adultos = cmbAdultos.SelectedItem is int a ? Math.Clamp(a, 1, maxCapacidad) : Math.Min(2, maxCapacidad);
@@ -274,8 +373,8 @@ namespace Hotel.WindowsForms
             nudHuespedes.Value = Math.Clamp(totalHuespedes, (int)nudHuespedes.Minimum, (int)nudHuespedes.Maximum);
 
             lblPreciosInfo.Text = MonedaSeleccionada() == Moneda.USD
-                ? $"Adulto: ${ConversorMoneda.ColonesADolares(info.PrecioAdulto):N2} · Niño: ${ConversorMoneda.ColonesADolares(info.PrecioNino):N2} | Máx. {maxCapacidad} personas"
-                : $"Adulto: ₡{info.PrecioAdulto:N2} · Niño: ₡{info.PrecioNino:N2} | Máx. {maxCapacidad} personas";
+                ? $"Adulto: ${ConversorMoneda.ColonesADolares(info.PrecioAdulto):N2} · Niño: ${ConversorMoneda.ColonesADolares(info.PrecioNino):N2} | Máx. {maxPorHab}/hab."
+                : $"Adulto: ₡{info.PrecioAdulto:N0} · Niño: ₡{info.PrecioNino:N0} | Máx. {maxPorHab}/hab.";
 
             txtDescripcionHabitacion.Text = !string.IsNullOrWhiteSpace(tipoEntidad?.Descripcion)
                 ? tipoEntidad.Descripcion
@@ -343,8 +442,7 @@ namespace Hotel.WindowsForms
             await BuscarDisponiblesAsync();
             if (TemaAdminRustico.EstaCerradoODispuesto(this)) return;
 
-            if (_disponibles.Count > 0)
-                AplicarPresetSegunTipo(_disponibles[0].Tipo, cambiarHuespedes: true);
+            ActualizarPanelMultiHabitacion(cambiarHuespedes: true);
         }
 
         private (DateTime entrada, DateTime salida) ObtenerFechas()
@@ -365,12 +463,16 @@ namespace Hotel.WindowsForms
         private async Task BuscarDisponiblesAsync()
         {
             var (entrada, salida) = ObtenerFechas();
+            int cantHab = ObtenerCantidadHabitaciones();
             int huespedes = ObtenerCantidadHuespedes();
             int? tipoId = cmbTipoHabitacion.SelectedValue is int id && id > 0 ? id : null;
+            int huespedesConsulta = tipoId.HasValue || cantHab > 1
+                ? 1
+                : Math.Max(1, huespedes);
 
             try
             {
-                string url = $"api/habitaciones/disponibles?entrada={entrada:yyyy-MM-dd}&salida={salida:yyyy-MM-dd}&huespedes={huespedes}";
+                string url = $"api/habitaciones/disponibles?entrada={entrada:yyyy-MM-dd}&salida={salida:yyyy-MM-dd}&huespedes={huespedesConsulta}";
                 if (tipoId.HasValue) url += $"&tipoId={tipoId.Value}";
                 _disponibles = await ApiClient.GetAsync<List<HabitacionDisponibleDto>>(url) ?? new();
             }
@@ -380,7 +482,7 @@ namespace Hotel.WindowsForms
                     .Where(r => r.Estado != EstadoReservacion.Cancelada
                              && r.Estado != EstadoReservacion.Completada
                              && r.FechaInicio < salida && entrada < r.FechaFin)
-                    .Select(r => r.HabitacionId)
+                    .SelectMany(r => r.ObtenerHabitacionIds())
                     .ToHashSet();
 
                 _disponibles = CatalogoLocal.Habitaciones
@@ -402,7 +504,7 @@ namespace Hotel.WindowsForms
                             TieneVistaMar = h.TieneVistaMar
                         };
                     })
-                    .Where(h => h.Capacidad >= huespedes)
+                    .Where(h => h.Capacidad >= huespedesConsulta)
                     .OrderBy(h => h.Piso).ThenBy(h => h.Numero)
                     .ToList();
 
@@ -429,13 +531,13 @@ namespace Hotel.WindowsForms
             dgvDisponibles.Rows.Clear();
             foreach (var h in _disponibles)
             {
-                dgvDisponibles.Rows.Add(h.Id, h.Numero, h.Piso, h.Tipo, h.Capacidad, $"₡{h.PrecioBasePorNoche:N2}");
+                dgvDisponibles.Rows.Add(h.Id, h.Numero, h.Piso, h.Tipo, $"Máx. {h.Capacidad} pers.", $"₡{h.PrecioBasePorNoche:N2}");
             }
 
             var itemsCombo = _disponibles.Select(h => new ItemComboHabitacion
             {
                 Id = h.Id,
-                Texto = $"Hab. {h.Numero} - {h.Tipo} (₡{h.PrecioBasePorNoche:N2})"
+                Texto = $"Hab. {h.Numero} - {h.Tipo} (Máx. {h.Capacidad} pers.)"
             }).ToList();
 
             cmbHabitacion.DataSource = null;
@@ -444,8 +546,7 @@ namespace Hotel.WindowsForms
             cmbHabitacion.ValueMember = "Id";
             _sincronizando = false;
 
-            if (_disponibles.Count > 0)
-                ActualizarResumenPreciosYDescripcion(_disponibles[0].Tipo);
+            ActualizarPanelMultiHabitacion(cambiarHuespedes: false);
         }
 
         private HabitacionDisponibleDto? HabitacionSeleccionada()
@@ -504,15 +605,13 @@ namespace Hotel.WindowsForms
 
         private async Task ActualizarCotizacionAsync()
         {
-            var hab = HabitacionSeleccionada();
+            var seleccionadas = ObtenerHabitacionesSeleccionadas();
+            var hab = seleccionadas.FirstOrDefault() ?? HabitacionSeleccionada();
             if (hab == null) return;
 
             var (entrada, salida) = ObtenerFechas();
-            int adultos = cmbAdultos.SelectedItem is int a ? a : 1;
-            int ninos = cmbNinos.SelectedItem is int n ? n : 0;
-            int huespedes = Math.Max(1, adultos + ninos);
-            var info = BuscarInfoTarifa(hab.Tipo);
-            decimal tarifaSegunPersonas = (adultos * info.PrecioAdulto) + (ninos * info.PrecioNino);
+            int cantHab = Math.Max(1, seleccionadas.Count);
+            int huespedes = ObtenerCantidadHuespedes();
 
             CotizacionDto? cot = null;
             try
@@ -524,6 +623,7 @@ namespace Hotel.WindowsForms
                     FechaInicio = entrada,
                     FechaFin = salida,
                     CantidadHuespedes = huespedes,
+                    CantidadHabitaciones = cantHab,
                     Moneda = MonedaSeleccionada()
                 });
             }
@@ -534,13 +634,27 @@ namespace Hotel.WindowsForms
             if (TemaAdminRustico.EstaCerradoODispuesto(this, lblNoches, lblTotal, lblDetallePlanPago))
                 return;
 
-            _ultimaCotizacion = cot ?? CalculadoraCosto.Calcular(new RangoFechas(entrada, salida), hab.PrecioBasePorNoche, huespedes, false, MonedaSeleccionada());
+            _ultimaCotizacion = cot ?? CalculadoraCosto.Calcular(new RangoFechas(entrada, salida), hab.PrecioBasePorNoche, huespedes, false, MonedaSeleccionada(), cantHab);
             _ultimoTotalCotizado = _ultimaCotizacion.Total;
             RenderizarCotizacion();
         }
 
         private void RenderizarCotizacion()
         {
+            var seleccionadas = ObtenerHabitacionesSeleccionadas();
+            var hab = seleccionadas.FirstOrDefault() ?? HabitacionSeleccionada();
+            int cantHab = Math.Max(1, seleccionadas.Count);
+            if (hab != null)
+            {
+                lblResumenHabitaciones.Text = cantHab > 1
+                    ? $"1 factura ({cantHab}x {hab.Tipo}): Habs. {string.Join(", ", seleccionadas.Select(h => h.Numero))} (Máx. {hab.Capacidad * cantHab} pers.)"
+                    : $"Habitación: Hab. {hab.Numero} ({hab.Tipo}) — Máx. {hab.Capacidad} pers.";
+            }
+            else
+            {
+                lblResumenHabitaciones.Text = "Habitaciones (1 sola factura): -";
+            }
+
             if (_ultimaCotizacion == null)
             {
                 ActualizarTextoPlanPago();
@@ -611,10 +725,16 @@ namespace Hotel.WindowsForms
 
         private async Task ConfirmarReservacionAsync()
         {
-            var hab = HabitacionSeleccionada();
-            if (hab == null)
+            var seleccionadas = ObtenerHabitacionesSeleccionadas();
+            int cantSolicitada = ObtenerCantidadHabitaciones();
+            var hab = seleccionadas.FirstOrDefault() ?? HabitacionSeleccionada();
+            if (hab == null || seleccionadas.Count < cantSolicitada)
             {
-                MessageBox.Show("Seleccione una habitación disponible en el paso 1.", "Validación", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(
+                    $"Solo hay {seleccionadas.Count} habitación(es) disponible(s) de ese tipo para las fechas indicadas (solicitó {cantSolicitada}).",
+                    "Validación",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
                 tabAsistente.SelectedIndex = 0;
                 return;
             }
@@ -672,6 +792,8 @@ namespace Hotel.WindowsForms
                 {
                     ClienteId = _clienteActual!.Id,
                     HabitacionId = hab.Id,
+                    HabitacionIds = seleccionadas.Select(x => x.Id).ToList(),
+                    CantidadHabitaciones = seleccionadas.Count,
                     FechaInicio = entrada,
                     FechaFin = salida,
                     CantidadHuespedes = ObtenerCantidadHuespedes(),
@@ -682,15 +804,44 @@ namespace Hotel.WindowsForms
                 if (creada != null)
                 {
                     creada.Cliente ??= _clienteActual;
-                    creada.Habitacion ??= new Habitacion { Id = hab.Id, Numero = hab.Numero, Piso = hab.Piso };
+                    creada.Habitacion ??= new Habitacion
+                    {
+                        Id = hab.Id,
+                        Numero = hab.Numero,
+                        Piso = hab.Piso,
+                        TipoHabitacion = new TipoHabitacion { Nombre = hab.Tipo }
+                    };
+                    if (creada.HabitacionesAsignadas.Count == 0)
+                    {
+                        foreach (var sel in seleccionadas)
+                        {
+                            creada.HabitacionesAsignadas.Add(new ReservacionHabitacion
+                            {
+                                ReservacionId = creada.Id,
+                                HabitacionId = sel.Id,
+                                Habitacion = new Habitacion
+                                {
+                                    Id = sel.Id,
+                                    Numero = sel.Numero,
+                                    Piso = sel.Piso,
+                                    TipoHabitacion = new TipoHabitacion { Nombre = sel.Tipo }
+                                }
+                            });
+                        }
+                    }
                     ApiClient.ReservacionesLocales.RemoveAll(r => r.Codigo == creada.Codigo);
                     ApiClient.ReservacionesLocales.Insert(0, creada);
                 }
 
                 if (TemaAdminRustico.EstaCerradoODispuesto(this)) return;
 
+                string resumenHabs = creada?.ResumenHabitaciones()
+                    ?? (seleccionadas.Count > 1
+                        ? $"Habs. {string.Join(", ", seleccionadas.Select(h => h.Numero))} ({seleccionadas.Count}x {hab.Tipo})"
+                        : $"Hab. {hab.Numero} (Piso {hab.Piso})");
+
                 MessageBox.Show(
-                    $"Reservación registrada con código {creada?.Codigo}.\nTotal: {lblTotal.Text} ({monedaElegida}) | {planPago}",
+                    $"Reservación registrada con código {creada?.Codigo}.\n{resumenHabs}\nTotal: {lblTotal.Text} ({monedaElegida}) | {planPago}",
                     "Reservación creada",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -700,7 +851,7 @@ namespace Hotel.WindowsForms
             {
                 string codigoLocal = $"RES-{entrada.Year}-{Random.Shared.Next(100, 999):D4}";
                 int huespedes = ObtenerCantidadHuespedes();
-                var cot = CalculadoraCosto.Calcular(new RangoFechas(entrada, salida), hab.PrecioBasePorNoche, huespedes, false, monedaElegida);
+                var cot = CalculadoraCosto.Calcular(new RangoFechas(entrada, salida), hab.PrecioBasePorNoche, huespedes, false, monedaElegida, seleccionadas.Count);
 
                 Enum.TryParse<TipoDocumento>(cmbTipoDocumento.SelectedItem?.ToString(), out var tipoDoc);
                 var nuevoCliente = new Cliente
@@ -714,7 +865,7 @@ namespace Hotel.WindowsForms
                     Telefono = string.IsNullOrWhiteSpace(txtTelefono.Text) ? null : txtTelefono.Text.Trim()
                 };
 
-                ApiClient.ReservacionesLocales.Insert(0, new Reservacion
+                var resLocal = new Reservacion
                 {
                     Id = ApiClient.ReservacionesLocales.Count + 1,
                     Codigo = codigoLocal,
@@ -727,15 +878,36 @@ namespace Hotel.WindowsForms
                     CantidadHuespedes = huespedes,
                     Observaciones = obsConMoneda,
                     Cliente = nuevoCliente,
-                    Habitacion = new Habitacion { Id = hab.Id, Numero = hab.Numero, Piso = hab.Piso }
-                });
+                    Habitacion = new Habitacion
+                    {
+                        Id = hab.Id,
+                        Numero = hab.Numero,
+                        Piso = hab.Piso,
+                        TipoHabitacion = new TipoHabitacion { Nombre = hab.Tipo }
+                    },
+                    HabitacionesAsignadas = seleccionadas.Select(sel => new ReservacionHabitacion
+                    {
+                        HabitacionId = sel.Id,
+                        Habitacion = new Habitacion
+                        {
+                            Id = sel.Id,
+                            Numero = sel.Numero,
+                            Piso = sel.Piso,
+                            TipoHabitacion = new TipoHabitacion { Nombre = sel.Tipo }
+                        }
+                    }).ToList()
+                };
+                ApiClient.ReservacionesLocales.Insert(0, resLocal);
 
-                var habLocal = CatalogoLocal.Habitaciones.FirstOrDefault(h => h.Id == hab.Id);
-                if (habLocal != null && habLocal.EstadoOperativo == EstadoHabitacion.Disponible)
-                    habLocal.EstadoOperativo = EstadoHabitacion.Reservada;
+                foreach (var sel in seleccionadas)
+                {
+                    var habLocal = CatalogoLocal.Habitaciones.FirstOrDefault(h => h.Id == sel.Id);
+                    if (habLocal != null && habLocal.EstadoOperativo == EstadoHabitacion.Disponible)
+                        habLocal.EstadoOperativo = EstadoHabitacion.Reservada;
+                }
 
                 MessageBox.Show(
-                    $"Reservación registrada exitosamente con código {codigoLocal}.\nHabitación {hab.Numero} | Total: {lblTotal.Text} ({monedaElegida})\n{planPago}",
+                    $"Reservación registrada exitosamente con código {codigoLocal}.\n{resLocal.ResumenHabitaciones()} | Total: {lblTotal.Text} ({monedaElegida})\n{planPago}",
                     "Reservación registrada",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);

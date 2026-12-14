@@ -14,6 +14,7 @@ public class Habitacion
 
     public TipoHabitacion? TipoHabitacion { get; set; }
     public ICollection<Reservacion> Reservaciones { get; set; } = new List<Reservacion>();
+    public ICollection<ReservacionHabitacion> ReservacionHabitaciones { get; set; } = new List<ReservacionHabitacion>();
 
     public bool FueraDeServicio =>
         EstadoOperativo is EstadoHabitacion.EnMantenimiento or EstadoHabitacion.Bloqueada;

@@ -43,10 +43,10 @@ namespace Hotel.WindowsForms
             _actualizandoControles = true;
 
             cmbAdultos.Items.Clear();
-            for (int i = 1; i <= 6; i++) cmbAdultos.Items.Add(i);
+            for (int i = 1; i <= 8; i++) cmbAdultos.Items.Add(i);
 
             cmbNinos.Items.Clear();
-            for (int i = 0; i <= 4; i++) cmbNinos.Items.Add(i);
+            for (int i = 0; i <= 6; i++) cmbNinos.Items.Add(i);
 
             cmbNombre.Items.Clear();
             foreach (var p in _plantillas) cmbNombre.Items.Add(p.Nombre);
@@ -118,6 +118,7 @@ namespace Hotel.WindowsForms
 
             txtPrecioAdulto.Text = $"₡{plantilla.PrecioPorAdulto:N2} (₡{subtotalAdultos:N2})";
             txtPrecioNino.Text = $"₡{plantilla.PrecioPorNino:N2} (₡{subtotalNinos:N2})";
+            txtLimitePersonas.Text = $"Máx. {Math.Max(1, adultos + ninos)} personas";
             nudPrecioBase.Value = Math.Clamp(totalNoche, nudPrecioBase.Minimum, nudPrecioBase.Maximum);
         }
 
@@ -155,7 +156,14 @@ namespace Hotel.WindowsForms
             dgvTipos.Rows.Clear();
             foreach (var t in _lista)
             {
-                dgvTipos.Rows.Add(t.Id, t.Nombre, t.Descripcion ?? string.Empty, t.CapacidadAdultos, t.CapacidadNinos, $"₡{t.PrecioBasePorNoche:N2}");
+                dgvTipos.Rows.Add(
+                    t.Id,
+                    t.Nombre,
+                    t.Descripcion ?? string.Empty,
+                    t.CapacidadAdultos,
+                    t.CapacidadNinos,
+                    $"Máx. {t.CapacidadTotal} pers.",
+                    $"₡{t.PrecioBasePorNoche:N2}");
             }
         }
 
@@ -173,8 +181,8 @@ namespace Hotel.WindowsForms
                 cmbNombre.Items.Add(tipo.Nombre);
             cmbNombre.SelectedItem = tipo.Nombre;
 
-            cmbAdultos.SelectedItem = Math.Clamp(tipo.CapacidadAdultos, 1, 6);
-            cmbNinos.SelectedItem = Math.Clamp(tipo.CapacidadNinos, 0, 4);
+            cmbAdultos.SelectedItem = Math.Clamp(tipo.CapacidadAdultos, 1, 8);
+            cmbNinos.SelectedItem = Math.Clamp(tipo.CapacidadNinos, 0, 6);
 
             var plantilla = ObtenerPlantillaActual();
             txtDescripcion.Text = string.IsNullOrWhiteSpace(tipo.Descripcion)

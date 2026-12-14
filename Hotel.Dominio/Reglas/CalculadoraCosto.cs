@@ -16,13 +16,14 @@ public static class CalculadoraCosto
     public const decimal DescuentoClienteFrecuente = 0.05m;
     public const decimal RecargoRoomService = 0.10m;
 
-    public static CotizacionDto Calcular(RangoFechas rango, decimal tarifaBase, int huespedes, bool clienteFrecuente, Moneda moneda = Moneda.CRC)
+    public static CotizacionDto Calcular(RangoFechas rango, decimal tarifaBase, int huespedes, bool clienteFrecuente, Moneda moneda = Moneda.CRC, int cantidadHabitaciones = 1)
     {
+        int habitaciones = Math.Max(1, cantidadHabitaciones);
         decimal hospedaje = 0;
         foreach (var dia in rango.Dias())
-            hospedaje += tarifaBase * FactorTemporada(dia);
+            hospedaje += tarifaBase * FactorTemporada(dia) * habitaciones;
 
-        int extras = Math.Max(0, huespedes - PersonasIncluidas);
+        int extras = Math.Max(0, huespedes - (PersonasIncluidas * habitaciones));
         decimal recargo = extras * RecargoPorPersonaExtraNoche * rango.Noches;
         decimal descuento = clienteFrecuente ? Math.Round((hospedaje + recargo) * DescuentoClienteFrecuente, 2) : 0;
 
@@ -36,6 +37,7 @@ public static class CalculadoraCosto
         return new CotizacionDto
         {
             Noches = rango.Noches,
+            CantidadHabitaciones = habitaciones,
             TarifaBase = tarifaBase,
             Hospedaje = hospedajeRedondeado,
             RecargoPersonasExtra = recargo,

@@ -128,7 +128,7 @@ namespace Hotel.WindowsForms
             var opciones = _listaPendientes.Select(r => new OpcionReservaCheckIn
             {
                 Id = r.Id,
-                Etiqueta = $"{r.Codigo} - {r.Cliente?.NombreCompleto ?? "Huésped"} (Hab. {r.Habitacion?.Numero ?? r.HabitacionId.ToString()}) [{r.Estado}]"
+                Etiqueta = $"{r.Codigo} - {r.Cliente?.NombreCompleto ?? "Huésped"} ({r.ResumenHabitaciones()}) [{r.Estado}]"
             }).ToList();
 
             cmbPendientesCheckIn.DataSource = null;
@@ -399,9 +399,7 @@ namespace Hotel.WindowsForms
             lblCliente.Text = _reservacion.Cliente != null
                 ? $"{_reservacion.Cliente.Nombres} {_reservacion.Cliente.Apellidos}"
                 : $"Cliente #{_reservacion.ClienteId}";
-            lblHabitacion.Text = _reservacion.Habitacion != null
-                ? $"Hab. {_reservacion.Habitacion.Numero} (Piso {_reservacion.Habitacion.Piso})"
-                : $"Hab. #{_reservacion.HabitacionId}";
+            lblHabitacion.Text = _reservacion.ResumenHabitaciones();
             lblEntrada.Text = _reservacion.FechaInicio.ToString("dd/MM/yyyy");
             lblSalida.Text = _reservacion.FechaFin.ToString("dd/MM/yyyy");
             lblEstado.Text = _reservacion.Estado.ToString();
@@ -507,8 +505,9 @@ namespace Hotel.WindowsForms
                 _reservacion.FechaCheckIn = DateTime.Now;
                 string textoAcomp = string.IsNullOrWhiteSpace(acompanantes) ? string.Empty : $" | Acompañantes: {acompanantes}";
                 _reservacion.Observaciones = $"{_reservacion.Observaciones}{textoAcomp} | Llave: {llaveAsignada}".Trim(' ', '|');
-                var habLocal = CatalogoLocal.Habitaciones.FirstOrDefault(h => h.Id == _reservacion.HabitacionId || h.Numero == _reservacion.Habitacion?.Numero);
-                if (habLocal != null) habLocal.EstadoOperativo = EstadoHabitacion.Ocupada;
+                var idsAsignadas = _reservacion.ObtenerHabitacionIds();
+                foreach (var habLocal in CatalogoLocal.Habitaciones.Where(h => idsAsignadas.Contains(h.Id) || h.Numero == _reservacion.Habitacion?.Numero))
+                    habLocal.EstadoOperativo = EstadoHabitacion.Ocupada;
                 MostrarEnPantalla();
             }
             catch (Exception ex)
@@ -608,8 +607,9 @@ namespace Hotel.WindowsForms
 
                 _reservacion.Estado = EstadoReservacion.Completada;
                 _reservacion.FechaCheckOut = DateTime.Now;
-                var habLocal = CatalogoLocal.Habitaciones.FirstOrDefault(h => h.Id == _reservacion.HabitacionId || h.Numero == _reservacion.Habitacion?.Numero);
-                if (habLocal != null) habLocal.EstadoOperativo = EstadoHabitacion.EnLimpieza;
+                var idsAsignadas = _reservacion.ObtenerHabitacionIds();
+                foreach (var habLocal in CatalogoLocal.Habitaciones.Where(h => idsAsignadas.Contains(h.Id) || h.Numero == _reservacion.Habitacion?.Numero))
+                    habLocal.EstadoOperativo = EstadoHabitacion.EnLimpieza;
                 MostrarEnPantalla();
             }
             catch (Exception ex)
@@ -656,10 +656,11 @@ namespace Hotel.WindowsForms
                 ClienteNombre = lblCliente.Text,
                 ClienteDocumento = _reservacion.Cliente?.NumeroDocumento ?? "",
                 ClienteEmail = _reservacion.Cliente?.Email,
-                Habitacion = lblHabitacion.Text,
+                Habitacion = _reservacion.ResumenHabitaciones(),
                 FechaInicio = _reservacion.FechaInicio,
                 FechaFin = _reservacion.FechaFin,
                 CantidadHuespedes = _reservacion.CantidadHuespedes,
+                CantidadHabitaciones = _reservacion.CantidadHabitaciones,
                 Estado = lblEstado.Text,
                 Observaciones = _reservacion.Observaciones,
                 MonedaReserva = monedaReserva,

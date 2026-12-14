@@ -43,7 +43,7 @@ public static class GeneradorFacturaPdf
         DrawMeta(content, 58, 638, "Reservación:", factura.CodigoReservacion);
         DrawMeta(content, 58, 619, "Huésped:", Truncar(factura.ClienteNombre, 34));
         DrawMeta(content, 58, 600, "Documento:", factura.ClienteDocumento);
-        DrawMeta(content, 58, 581, "Habitación:", Truncar(factura.Habitacion, 34));
+        DrawMeta(content, 58, 581, "Habitación:", Truncar(factura.Habitacion, 38));
         DrawMeta(content, 58, 562, "Estadía:", $"{factura.FechaInicio:dd/MM/yyyy} al {factura.FechaFin:dd/MM/yyyy} ({factura.CantidadHuespedes} hués.)");
 
         DrawMeta(content, 326, 638, "Estado:", factura.Estado);
@@ -64,9 +64,13 @@ public static class GeneradorFacturaPdf
         DrawText(content, "F2", 10, 322, rowY + 8, 0.98f, 0.96f, 0.92f, "Colones (CRC)");
         DrawText(content, "F2", 10, 456, rowY + 8, 0.98f, 0.96f, 0.92f, "Dólares (USD)");
 
+        string subLabel = factura.CantidadHabitaciones > 1
+            ? $"Subtotal Hospedaje ({factura.CantidadHabitaciones} habs.)"
+            : "Subtotal Hospedaje";
+
         var filas = new (string Concepto, decimal Crc, decimal Usd, bool Destacar)[]
         {
-            ("Subtotal Hospedaje", factura.SubtotalHospedajeCrc, factura.SubtotalHospedajeUsd, false),
+            (subLabel, factura.SubtotalHospedajeCrc, factura.SubtotalHospedajeUsd, false),
             ("IVA (16%)", factura.IvaHospedajeCrc, factura.IvaHospedajeUsd, false),
             ("Total Hospedaje", factura.HospedajeCrc, factura.HospedajeUsd, true),
             ("Consumos Restaurante / Room Service", factura.ConsumosCrc, factura.ConsumosUsd, false),

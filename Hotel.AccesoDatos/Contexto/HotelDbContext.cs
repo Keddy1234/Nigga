@@ -11,6 +11,7 @@ public class HotelDbContext : DbContext
     public DbSet<TipoHabitacion> TiposHabitacion => Set<TipoHabitacion>();
     public DbSet<Habitacion> Habitaciones => Set<Habitacion>();
     public DbSet<Reservacion> Reservaciones => Set<Reservacion>();
+    public DbSet<ReservacionHabitacion> ReservacionHabitaciones => Set<ReservacionHabitacion>();
     public DbSet<Pago> Pagos => Set<Pago>();
     public DbSet<CategoriaPlatillo> CategoriasPlatillo => Set<CategoriaPlatillo>();
     public DbSet<Platillo> Platillos => Set<Platillo>();
@@ -65,6 +66,17 @@ public class HotelDbContext : DbContext
             e.HasOne(x => x.Habitacion).WithMany(h => h.Reservaciones)
                 .HasForeignKey(x => x.HabitacionId).OnDelete(DeleteBehavior.Restrict);
             e.Ignore(x => x.EstaActiva);
+            e.Ignore(x => x.CantidadHabitaciones);
+        });
+
+        mb.Entity<ReservacionHabitacion>(e =>
+        {
+            e.ToTable("ReservacionHabitaciones");
+            e.HasIndex(x => new { x.ReservacionId, x.HabitacionId }).IsUnique();
+            e.HasOne(x => x.Reservacion).WithMany(r => r.HabitacionesAsignadas)
+                .HasForeignKey(x => x.ReservacionId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Habitacion).WithMany(h => h.ReservacionHabitaciones)
+                .HasForeignKey(x => x.HabitacionId).OnDelete(DeleteBehavior.Restrict);
         });
 
         mb.Entity<Pago>(e =>

@@ -26,7 +26,7 @@ public class ReporteServicio : IReporteServicio
         {
             int ocupadas = reservas
                 .Where(r => r.Estado != EstadoReservacion.Cancelada && r.FechaInicio.Date <= dia && r.FechaFin.Date > dia)
-                .Select(r => r.HabitacionId).Distinct().Count();
+                .SelectMany(r => r.ObtenerHabitacionIds()).Distinct().Count();
 
             return new OcupacionDiaDto
             {

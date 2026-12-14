@@ -7,6 +7,7 @@ IF OBJECT_ID('PedidosRestaurante', 'U') IS NOT NULL DROP TABLE PedidosRestaurant
 IF OBJECT_ID('Platillos', 'U') IS NOT NULL DROP TABLE Platillos;
 IF OBJECT_ID('CategoriasPlatillo', 'U') IS NOT NULL DROP TABLE CategoriasPlatillo;
 IF OBJECT_ID('Pagos', 'U') IS NOT NULL DROP TABLE Pagos;
+IF OBJECT_ID('ReservacionHabitaciones', 'U') IS NOT NULL DROP TABLE ReservacionHabitaciones;
 IF OBJECT_ID('Reservaciones', 'U') IS NOT NULL DROP TABLE Reservaciones;
 IF OBJECT_ID('Habitaciones', 'U') IS NOT NULL DROP TABLE Habitaciones;
 IF OBJECT_ID('TiposHabitacion', 'U') IS NOT NULL DROP TABLE TiposHabitacion;
@@ -74,6 +75,20 @@ CREATE TABLE Reservaciones (
 
 CREATE INDEX IX_Reservaciones_Habitacion_Fechas
     ON Reservaciones (HabitacionId, FechaInicio, FechaFin);
+
+CREATE TABLE ReservacionHabitaciones (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    ReservacionId INT NOT NULL,
+    HabitacionId INT NOT NULL,
+    CONSTRAINT UQ_ReservacionHabitaciones_Res_Hab UNIQUE (ReservacionId, HabitacionId),
+    CONSTRAINT FK_ReservacionHabitaciones_Reservaciones FOREIGN KEY (ReservacionId)
+        REFERENCES Reservaciones(Id) ON DELETE CASCADE,
+    CONSTRAINT FK_ReservacionHabitaciones_Habitaciones FOREIGN KEY (HabitacionId)
+        REFERENCES Habitaciones(Id)
+);
+
+CREATE INDEX IX_ReservacionHabitaciones_Habitacion
+    ON ReservacionHabitaciones (HabitacionId);
 
 CREATE TABLE Pagos (
     Id INT IDENTITY(1,1) PRIMARY KEY,
@@ -219,6 +234,11 @@ INSERT INTO Reservaciones (Codigo, ClienteId, HabitacionId, FechaInicio, FechaFi
 ('RES-2026-0001', 1,  2, DATEADD(DAY, -1, CAST(GETDATE() AS DATE)), DATEADD(DAY, 2, CAST(GETDATE() AS DATE)), 'EnCurso',    156600.00, 1, N'Piso bajo | Moneda: CRC',       SYSDATETIME(),                  DATEADD(DAY, -3, SYSDATETIME())),
 ('RES-2026-0002', 2,  9, DATEADD(DAY,  1, CAST(GETDATE() AS DATE)), DATEADD(DAY, 4, CAST(GETDATE() AS DATE)), 'Confirmada', 375840.00, 2, N'Vista al mar | Moneda: CRC',    NULL,                           SYSDATETIME()),
 ('RES-2026-0003', 3, 11, DATEADD(DAY, -2, CAST(GETDATE() AS DATE)), DATEADD(DAY, 1, CAST(GETDATE() AS DATE)), 'EnCurso',    842160.00, 4, N'Grupo familiar | Moneda: CRC',  DATEADD(DAY, -2, SYSDATETIME()),DATEADD(DAY, -5, SYSDATETIME()));
+
+INSERT INTO ReservacionHabitaciones (ReservacionId, HabitacionId) VALUES
+(1,  2),
+(2,  9),
+(3, 11);
 
 INSERT INTO Pagos (ReservacionId, Monto, MetodoPago, ReferenciaTransaccion) VALUES
 (1, 100000.00, 'Efectivo', NULL),

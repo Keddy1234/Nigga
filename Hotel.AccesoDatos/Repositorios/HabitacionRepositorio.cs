@@ -39,7 +39,10 @@ public class HabitacionRepositorio : Repositorio<Habitacion>, IHabitacionReposit
             .Where(h => h.TipoHabitacion!.CapacidadAdultos + h.TipoHabitacion.CapacidadNinos >= huespedes)
             .Where(h => !h.Reservaciones.Any(r => activas.Contains(r.Estado)
                                                && entrada < r.FechaFin
-                                               && salida > r.FechaInicio));
+                                               && salida > r.FechaInicio)
+                     && !h.ReservacionHabitaciones.Any(rh => activas.Contains(rh.Reservacion!.Estado)
+                                                          && entrada < rh.Reservacion.FechaFin
+                                                          && salida > rh.Reservacion.FechaInicio));
 
         if (tipoId.HasValue)
             q = q.Where(h => h.TipoHabitacionId == tipoId);

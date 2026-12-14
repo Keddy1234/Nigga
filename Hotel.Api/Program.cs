@@ -167,6 +167,29 @@ try
         IF COL_LENGTH('Reservaciones', 'FechaCreacion') IS NULL
             ALTER TABLE [Reservaciones] ADD [FechaCreacion] datetime2 NOT NULL CONSTRAINT DF_Reservaciones_FechaCreacion DEFAULT (GETDATE());
         """);
+    db.Database.ExecuteSqlRaw("""
+        IF OBJECT_ID('ReservacionHabitaciones', 'U') IS NULL
+        BEGIN
+            CREATE TABLE [ReservacionHabitaciones] (
+                [Id] int NOT NULL IDENTITY,
+                [ReservacionId] int NOT NULL,
+                [HabitacionId] int NOT NULL,
+                CONSTRAINT [PK_ReservacionHabitaciones] PRIMARY KEY ([Id]),
+                CONSTRAINT [FK_ReservacionHabitaciones_Reservaciones_ReservacionId] FOREIGN KEY ([ReservacionId]) REFERENCES [Reservaciones] ([Id]) ON DELETE CASCADE,
+                CONSTRAINT [FK_ReservacionHabitaciones_Habitaciones_HabitacionId] FOREIGN KEY ([HabitacionId]) REFERENCES [Habitaciones] ([Id]) ON DELETE NO ACTION
+            );
+            CREATE UNIQUE INDEX [IX_ReservacionHabitaciones_ReservacionId_HabitacionId] ON [ReservacionHabitaciones] ([ReservacionId], [HabitacionId]);
+            CREATE INDEX [IX_ReservacionHabitaciones_HabitacionId] ON [ReservacionHabitaciones] ([HabitacionId]);
+        END;
+
+        INSERT INTO [ReservacionHabitaciones] ([ReservacionId], [HabitacionId])
+        SELECT r.[Id], r.[HabitacionId]
+        FROM [Reservaciones] r
+        WHERE NOT EXISTS (
+            SELECT 1 FROM [ReservacionHabitaciones] rh
+            WHERE rh.[ReservacionId] = r.[Id] AND rh.[HabitacionId] = r.[HabitacionId]
+        );
+        """);
 
     if (!db.TiposHabitacion.Any())
     {
@@ -260,7 +283,11 @@ try
                 CantidadHuespedes = 2,
                 Estado = EstadoReservacion.Confirmada,
                 CostoTotal = 208800m,
-                Observaciones = "Reservación inicial confirmada | Modalidad: Pago de Contado"
+                Observaciones = "Reservación inicial confirmada | Modalidad: Pago de Contado",
+                HabitacionesAsignadas = new List<ReservacionHabitacion>
+                {
+                    new() { HabitacionId = hab201.Id }
+                }
             });
             db.SaveChanges();
         }

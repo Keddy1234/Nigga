@@ -5,6 +5,7 @@ namespace Hotel.Dominio.DTOs;
 public class CotizacionDto
 {
     public int Noches { get; set; }
+    public int CantidadHabitaciones { get; set; } = 1;
     public decimal TarifaBase { get; set; }
     public decimal Hospedaje { get; set; }
     public decimal RecargoPersonasExtra { get; set; }
@@ -33,6 +34,7 @@ public class CotizarReservacionDto
     public DateTime FechaInicio { get; set; }
     public DateTime FechaFin { get; set; }
     public int CantidadHuespedes { get; set; }
+    public int CantidadHabitaciones { get; set; } = 1;
     public Moneda Moneda { get; set; } = Moneda.CRC;
 }
 
@@ -40,6 +42,8 @@ public class CrearReservacionDto
 {
     public int ClienteId { get; set; }
     public int HabitacionId { get; set; }
+    public List<int>? HabitacionIds { get; set; }
+    public int CantidadHabitaciones { get; set; } = 1;
     public DateTime FechaInicio { get; set; }
     public DateTime FechaFin { get; set; }
     public int CantidadHuespedes { get; set; }
@@ -113,6 +117,7 @@ public class FacturaDto
     public DateTime FechaInicio { get; set; }
     public DateTime FechaFin { get; set; }
     public int CantidadHuespedes { get; set; }
+    public int CantidadHabitaciones { get; set; } = 1;
     public string Estado { get; set; } = string.Empty;
     public string? Observaciones { get; set; }
 
