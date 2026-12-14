@@ -527,10 +527,16 @@ public partial class FrmRestauranteHuespedes : Form
         try
         {
             var creado = await ApiClient.PostAsync<CrearPedidoDto, PedidoRestaurante>("api/pedidos", dto);
-            if (creado != null) _pedidos.Insert(0, creado);
+            if (creado != null)
+            {
+                _pedidos.Insert(0, creado);
+                ApiClient.PedidosLocales.RemoveAll(p => p.Id == creado.Id);
+                ApiClient.PedidosLocales.Insert(0, creado);
+            }
             await BuscarPedidosAsync();
+            ApiClient.NotificarReservacionesActualizadas();
         }
-        catch
+        catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException)
         {
             decimal subtotal = _carrito.Sum(x => x.Subtotal);
             decimal total = CalculadoraCosto.CalcularTotalPedido(subtotal, rbRoomService.Checked);
@@ -538,7 +544,7 @@ public partial class FrmRestauranteHuespedes : Form
 
             var pedidoLocal = new PedidoRestaurante
             {
-                Id = _pedidos.Count > 0 ? _pedidos.Max(p => p.Id) + 1 : 1,
+                Id = ApiClient.PedidosLocales.Count > 0 ? ApiClient.PedidosLocales.Max(p => p.Id) + 1 : (_pedidos.Count > 0 ? _pedidos.Max(p => p.Id) + 1 : 1),
                 ReservacionId = reservacionId,
                 Reservacion = res,
                 FechaPedido = DateTime.Now,
@@ -549,7 +555,14 @@ public partial class FrmRestauranteHuespedes : Form
                 Total = total
             };
             _pedidos.Insert(0, pedidoLocal);
+            ApiClient.PedidosLocales.Insert(0, pedidoLocal);
             RefrescarTablaPedidos(_pedidos);
+            ApiClient.NotificarReservacionesActualizadas();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "No se pudo registrar el pedido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
         }
 
         _carrito.Clear();
@@ -641,21 +654,27 @@ public partial class FrmRestauranteHuespedes : Form
         {
             await ApiClient.PatchAsync($"api/pedidos/{pedidoId}/estado?estado={nuevoEstado}");
             await BuscarPedidosAsync();
+            ApiClient.NotificarReservacionesActualizadas();
             MessageBox.Show($"Estado del pedido #{pedidoId} actualizado a {nuevoEstado}.", "Posada del Roble", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException)
         {
             var pedido = _pedidos.FirstOrDefault(x => x.Id == pedidoId);
             if (pedido != null && EsTransicionValida(pedido.EstadoPedido, nuevoEstado))
             {
                 pedido.EstadoPedido = nuevoEstado;
                 RefrescarTablaPedidos(_pedidos);
+                ApiClient.NotificarReservacionesActualizadas();
                 MessageBox.Show($"Estado del pedido #{pedidoId} actualizado a {nuevoEstado}.", "Posada del Roble", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else
             {
                 MessageBox.Show(ex.Message, "Transición no permitida", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Transición no permitida", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
@@ -673,21 +692,27 @@ public partial class FrmRestauranteHuespedes : Form
         {
             await ApiClient.PostSinCuerpoAsync($"api/pedidos/{pedidoId}/cancelar");
             await BuscarPedidosAsync();
+            ApiClient.NotificarReservacionesActualizadas();
             MessageBox.Show($"Pedido #{pedidoId} cancelado correctamente.", "Posada del Roble", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException)
         {
             var pedido = _pedidos.FirstOrDefault(x => x.Id == pedidoId);
             if (pedido != null && pedido.EstadoPedido == EstadoPedido.Recibido)
             {
                 pedido.EstadoPedido = EstadoPedido.Cancelado;
                 RefrescarTablaPedidos(_pedidos);
+                ApiClient.NotificarReservacionesActualizadas();
                 MessageBox.Show($"Pedido #{pedidoId} cancelado correctamente.", "Posada del Roble", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else
             {
                 MessageBox.Show(ex.Message, "No se puede cancelar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "No se puede cancelar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 

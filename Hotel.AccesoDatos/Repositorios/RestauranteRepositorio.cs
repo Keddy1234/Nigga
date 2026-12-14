@@ -69,6 +69,11 @@ public class PedidoRepositorio : Repositorio<PedidoRestaurante>, IPedidoReposito
             var dia = f.Fecha.Value.Date;
             q = q.Where(p => p.FechaPedido >= dia && p.FechaPedido < dia.AddDays(1));
         }
+        else
+        {
+            if (f.Desde.HasValue) q = q.Where(p => p.FechaPedido >= f.Desde.Value.Date);
+            if (f.Hasta.HasValue) q = q.Where(p => p.FechaPedido < f.Hasta.Value.Date.AddDays(1));
+        }
         if (f.Estado.HasValue) q = q.Where(p => p.EstadoPedido == f.Estado);
 
         return await q.OrderByDescending(p => p.FechaPedido).ToListAsync();

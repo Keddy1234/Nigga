@@ -118,7 +118,7 @@ public class PedidoServicio : IPedidoServicio
             var pedido = new PedidoRestaurante
             {
                 ReservacionId = reservacion.Id,
-                FechaPedido = DateTime.Now,
+                FechaPedido = DateTime.UtcNow.AddHours(-6),
                 EstadoPedido = EstadoPedido.Recibido
             };
             await ArmarPedidoAsync(pedido, dto, reservacion);
@@ -198,9 +198,16 @@ public class PedidoServicio : IPedidoServicio
             throw new ReglaNegocioException("Las cantidades deben ser mayores que cero.");
         if (dto.FechaHoraDeseada.HasValue)
         {
-            if (dto.FechaHoraDeseada < DateTime.Now.AddMinutes(-5))
+            DateTime ahoraCr = DateTime.UtcNow.AddHours(-6);
+            DateTime deseadaCr = dto.FechaHoraDeseada.Value.Kind switch
+            {
+                DateTimeKind.Utc => dto.FechaHoraDeseada.Value.AddHours(-6),
+                DateTimeKind.Local => dto.FechaHoraDeseada.Value.ToUniversalTime().AddHours(-6),
+                _ => dto.FechaHoraDeseada.Value
+            };
+            if (deseadaCr < ahoraCr.AddMinutes(-5))
                 throw new ReglaNegocioException("La fecha y hora deseada no puede ser pasada.");
-            if (dto.FechaHoraDeseada.Value.Date >= reservacion.FechaFin.Date.AddDays(1))
+            if (deseadaCr.Date >= reservacion.FechaFin.Date.AddDays(1))
                 throw new ReglaNegocioException("La fecha deseada está fuera de la estadía.");
         }
 

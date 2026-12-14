@@ -31,8 +31,10 @@ public partial class FrmReportesOcupacion : Form
             await GenerarReporteAsync();
             if (!IsDisposed) _timerAutoRefresco.Start();
         };
+        ApiClient.ReservacionesActualizadas += OnDatosActualizados;
         FormClosed += (_, _) =>
         {
+            ApiClient.ReservacionesActualizadas -= OnDatosActualizados;
             _timerAutoRefresco.Stop();
             _timerAutoRefresco.Dispose();
         };
@@ -77,7 +79,7 @@ public partial class FrmReportesOcupacion : Form
                     await CargarReporteIngresosAsync(desdeIso, hastaIso, serie);
                     break;
                 case "Pedidos de restaurante":
-                    await CargarReportePedidosAsync(desdeIso, serie);
+                    await CargarReportePedidosAsync(desdeIso, hastaIso, serie);
                     break;
                 case "Platillos más solicitados":
                     await CargarReportePlatillosTopAsync(desdeIso, hastaIso, serie);
@@ -193,16 +195,27 @@ public partial class FrmReportesOcupacion : Form
         }
     }
 
-    private async Task CargarReportePedidosAsync(string desdeIso, Series serie)
+    private void OnDatosActualizados()
+    {
+        if (TemaAdminRustico.EstaCerradoODispuesto(this) || !IsHandleCreated) return;
+        BeginInvoke(new Action(async () => await GenerarReporteAsync()));
+    }
+
+    private async Task CargarReportePedidosAsync(string desdeIso, string hastaIso, Series serie)
     {
         List<PedidoRestaurante> datos;
         try
         {
-            datos = await ApiClient.GetAsync<List<PedidoRestaurante>>($"api/reportes/pedidos?fecha={desdeIso}") ?? new();
+            datos = await ApiClient.GetAsync<List<PedidoRestaurante>>($"api/reportes/pedidos?desde={desdeIso}&hasta={hastaIso}") ?? new();
         }
         catch
         {
-            datos = ApiClient.PedidosLocales.ToList();
+            var desde = dtpDesde.Value.Date;
+            var hastaExcl = dtpHasta.Value.Date.AddDays(1);
+            datos = ApiClient.PedidosLocales
+                .Where(p => p.FechaPedido >= desde && p.FechaPedido < hastaExcl)
+                .OrderByDescending(p => p.FechaPedido)
+                .ToList();
         }
 
         if (TemaAdminRustico.EstaCerradoODispuesto(this, dgvReporte, chartReporte)) return;
@@ -217,7 +230,7 @@ public partial class FrmReportesOcupacion : Form
                 p.FechaPedido.ToString("dd/MM/yyyy HH:mm"),
                 p.EsRoomService ? "Room Service" : "Mesa",
                 p.EstadoPedido.ToString(),
-                p.Total.ToString("C2"));
+                $"₡{p.Total:N2}");
         }
 
         foreach (var g in datos.GroupBy(x => x.EstadoPedido.ToString()))

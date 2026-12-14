@@ -47,8 +47,8 @@ public class ReporteServicio : IReporteServicio
     public Task<List<IngresoPeriodoDto>> IngresosAsync(DateTime desde, DateTime hasta)
         => _uow.Pagos.IngresosPorPeriodoAsync(desde.Date, hasta.Date.AddDays(1));
 
-    public Task<List<PedidoRestaurante>> PedidosAsync(DateTime? fecha, EstadoPedido? estado)
-        => _uow.Pedidos.BuscarAsync(new FiltroPedidoDto { Fecha = fecha, Estado = estado });
+    public Task<List<PedidoRestaurante>> PedidosAsync(DateTime? fecha, EstadoPedido? estado, DateTime? desde = null, DateTime? hasta = null)
+        => _uow.Pedidos.BuscarAsync(new FiltroPedidoDto { Fecha = fecha, Desde = desde?.Date, Hasta = hasta?.Date, Estado = estado });
 
     public Task<List<PlatilloSolicitadoDto>> PlatillosMasSolicitadosAsync(int top, DateTime? desde, DateTime? hasta)
         => _uow.Platillos.MasSolicitadosAsync(top <= 0 ? 5 : top, desde, hasta?.Date.AddDays(1));

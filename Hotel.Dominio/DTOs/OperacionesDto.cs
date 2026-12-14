@@ -188,6 +188,8 @@ public class FiltroPedidoDto
     public int? ClienteId { get; set; }
     public int? HabitacionId { get; set; }
     public DateTime? Fecha { get; set; }
+    public DateTime? Desde { get; set; }
+    public DateTime? Hasta { get; set; }
     public EstadoPedido? Estado { get; set; }
 }
 

@@ -86,6 +86,6 @@ public interface IReporteServicio
     Task<List<ResumenOcupacionMesDto>> ResumenOcupacionPorMesAsync(int anio);
     Task<List<Reservacion>> ReservacionesAsync(DateTime desde, DateTime hasta, EstadoReservacion? estado);
     Task<List<IngresoPeriodoDto>> IngresosAsync(DateTime desde, DateTime hasta);
-    Task<List<PedidoRestaurante>> PedidosAsync(DateTime? fecha, EstadoPedido? estado);
+    Task<List<PedidoRestaurante>> PedidosAsync(DateTime? fecha, EstadoPedido? estado, DateTime? desde = null, DateTime? hasta = null);
     Task<List<PlatilloSolicitadoDto>> PlatillosMasSolicitadosAsync(int top, DateTime? desde, DateTime? hasta);
 }

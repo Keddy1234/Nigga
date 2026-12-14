@@ -201,10 +201,10 @@ public class ReportesController : ApiControllerBase
     }
 
     [HttpGet("pedidos")]
-    public async Task<IActionResult> Pedidos([FromQuery] DateTime? fecha, [FromQuery] EstadoPedido? estado)
+    public async Task<IActionResult> Pedidos([FromQuery] DateTime? fecha, [FromQuery] EstadoPedido? estado, [FromQuery] DateTime? desde = null, [FromQuery] DateTime? hasta = null)
     {
         if (RequerirAdmin() is { } authError) return authError;
-        return await EjecutarAsync(async () => Ok(await _servicio.PedidosAsync(fecha, estado)));
+        return await EjecutarAsync(async () => Ok(await _servicio.PedidosAsync(fecha, estado, desde, hasta)));
     }
 
     [HttpGet("platillos-mas-solicitados")]
